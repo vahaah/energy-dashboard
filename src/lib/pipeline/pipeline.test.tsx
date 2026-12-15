@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GET as pipelineCsvRoute } from "@/app/pipeline/projects.csv/route";
 import PipelinePage from "@/app/pipeline/page";
@@ -293,6 +293,10 @@ describe("pipeline figures", () => {
 });
 
 describe("pipeline page", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("is static, has the copy, and does not call Tinybird or MapLibre", () => {
     const page = source("src/app/pipeline/page.tsx");
     const home = source("src/app/page.tsx");
@@ -309,6 +313,8 @@ describe("pipeline page", () => {
       "How many renewable and storage projects are under construction, consented or in planning in Great Britain, by technology and nation. From DESNZ REPD.",
     );
     expect(PIPELINE_H1).toBe("What's in GB's pipeline of new energy projects?");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-15T12:00:00Z"));
     const html = renderToStaticMarkup(PipelinePage());
     expect(html).toContain("pipeline of new energy projects");
     expect(html).toContain("July 2026 (Q2). Published 3 Aug 2026.");
