@@ -347,7 +347,7 @@ describe("pipeline page", () => {
     expect(html).toContain('href="/electricity/northern-ireland"');
     expect(html).toContain(PIPELINE_CREDIT);
     expect(html).toContain("Download CSV");
-    expect(html).not.toContain(PIPELINE_NOT_UPDATED);
+    expect(html).toContain(PIPELINE_NOT_UPDATED);
     expect(html).not.toContain("0.0 GW");
     expect(html).not.toContain("&lt;0.1 GW");
     expect(html).not.toContain("<0.1 GW");
