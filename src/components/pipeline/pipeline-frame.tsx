@@ -1,14 +1,23 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { PipelineBoard } from "@/components/pipeline/pipeline-board";
 import type { PipelineFigures, PipelineTableRow } from "@/lib/pipeline/model";
-import { pipelinePreview } from "@/lib/pipeline/preview";
+import { pipelinePreview, type PipelinePreview } from "@/lib/pipeline/preview";
 
-function previewFromLocation() {
-  if (typeof window === "undefined") {
-    return null;
-  }
-  return pipelinePreview(new URLSearchParams(window.location.search).get("state"));
+const PREVIEW_PENDING = "pending";
+
+function subscribePreview(): () => void {
+  return () => {};
+}
+
+function previewFromLocation(): PipelinePreview | typeof PREVIEW_PENDING {
+  const value = pipelinePreview(new URLSearchParams(window.location.search).get("state"));
+  return value ?? PREVIEW_PENDING;
+}
+
+function previewOnServer(): typeof PREVIEW_PENDING {
+  return PREVIEW_PENDING;
 }
 
 export function PipelineFrame({
@@ -26,7 +35,8 @@ export function PipelineFrame({
   pagedRows?: PipelineTableRow[] | null;
   facets?: { technologies: string[]; nations: string[]; total: number; pages: number } | null;
 }) {
-  const preview = previewFromLocation();
+  const stored = useSyncExternalStore(subscribePreview, previewFromLocation, previewOnServer);
+  const preview = stored === PREVIEW_PENDING ? null : stored;
   return (
     <PipelineBoard
       figures={figures}
