@@ -20,8 +20,10 @@ import {
 import { pageJsonLd } from "@/lib/jsonld";
 import { projectSeoDescription, projectSeoTitle } from "@/lib/seo/project-meta";
 import { SITE_ORIGIN } from "@/lib/site";
+import { buildProjectDetail, projectStructuredData } from "@/lib/projects/detail";
+import { projectPath } from "@/lib/projects/href";
 import { loadProjectCatalogue } from "@/lib/projects/load";
-import { buildProjectProfile } from "@/lib/projects/page-model";
+import { loadProjectSites } from "@/lib/projects/sites";
 import { resolveProjectRoute } from "@/lib/projects/route";
 
 export const dynamic = "force-static";
@@ -47,14 +49,14 @@ export async function generateMetadata({
   if (!project) {
     return {};
   }
-  const profile = buildProjectProfile(project, catalogue.changes.events);
   const title = projectSeoTitle(project);
   const description = projectSeoDescription(project);
+  const path = projectPath(project.project_id, project.name);
   return buildPageMetadata({
     title,
     description,
-    path: profile.href,
-    imagePath: `${profile.href}/opengraph-image`,
+    path,
+    imagePath: `${path}/opengraph-image`,
     imageAlt: title,
     index: projectDetailIndexable(project),
   });
@@ -74,11 +76,18 @@ export default async function ProjectSlugPage({ params }: { params: Promise<{ id
   if (!project) {
     notFound();
   }
-  const profile = buildProjectProfile(project, catalogue.changes.events);
+  const sites = loadProjectSites();
+  const detail = buildProjectDetail({
+    project,
+    events: catalogue.changes.events,
+    site: sites.byId.get(id),
+    projects: catalogue.projects,
+    sites,
+  });
   const now = new Date();
   const displayName = displayProjectName(project.name);
-  const pageUrl = `${SITE_ORIGIN}${profile.href}`;
-  const citation = `Grid, "${displayName}", grid.vahaah.com${profile.href}, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${PROJECTS_ATTRIBUTION}`;
+  const pageUrl = `${SITE_ORIGIN}${detail.profile.href}`;
+  const citation = `Grid, "${displayName}", grid.vahaah.com${detail.profile.href}, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${PROJECTS_ATTRIBUTION}`;
   return (
     <SeoPage
       section={PROJECTS_EYEBROW}
@@ -87,11 +96,14 @@ export default async function ProjectSlugPage({ params }: { params: Promise<{ id
       schema={pageJsonLd({
         name: projectSeoTitle(project),
         description: projectSeoDescription(project),
-        url: `${SITE_ORIGIN}${profile.href}`,
+        url: pageUrl,
+        dateModified: `${detail.reviewedIso}T00:00:00.000Z`,
         breadcrumbs: [
           { name: PROJECTS_EYEBROW, item: `${SITE_ORIGIN}${PROJECTS_PATH}` },
-          { name: displayName, item: `${SITE_ORIGIN}${profile.href}` },
+          { name: displayName, item: pageUrl },
         ],
+        faqs: detail.faqs,
+        extra: projectStructuredData(detail, pageUrl),
       })}
       cite={<p>{PROJECT_PROFILE_STANDFIRST}</p>}
       citation={citation}
@@ -109,7 +121,7 @@ export default async function ProjectSlugPage({ params }: { params: Promise<{ id
         </section>
       }
     >
-      <ProjectProfileView profile={profile} />
+      <ProjectProfileView detail={detail} />
     </SeoPage>
   );
 }

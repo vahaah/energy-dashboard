@@ -32,6 +32,7 @@
     "catalogue:projects": "tsx scripts/catalogue/build-projects.ts",
     "catalogue:pipeline": "tsx scripts/catalogue/build-pipeline.ts",
     "catalogue:project-regions": "tsx scripts/catalogue/project-regions.ts data/catalogue/raw/repd.csv",
+    "catalogue:project-sites": "tsx scripts/catalogue/project-sites.ts",
     "catalogue:today-batteries": "tsx scripts/catalogue/today-batteries.ts data/catalogue/raw/repd.csv",
     "catalogue:whole-energy": "tsx scripts/catalogue/whole-energy.ts",
     "catalogue:postcodes": "tsx scripts/catalogue/postcodes.ts",

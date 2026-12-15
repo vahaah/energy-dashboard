@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { API_ERROR_NO_RESULTS, scopeRejection, unsupportedFilter } from "@/lib/api/errors";
 import { loadProjectCatalogue } from "@/lib/projects/load";
 import { projectIndexRow } from "@/lib/projects/page-model";
+import { listedRegion, loadProjectSites } from "@/lib/projects/sites";
 import { isDisplayStage } from "@/lib/projects/status";
 
 /**
@@ -56,13 +57,14 @@ export function GET(request: Request) {
   if (matched.length === 0) {
     return NextResponse.json({ error: API_ERROR_NO_RESULTS }, { status: 404 });
   }
+  const sites = loadProjectSites();
   const projects = matched.slice(offset, offset + limit);
   return NextResponse.json({
     total: matched.length,
     limit,
     offset,
     projects: projects.map((project) => ({
-      ...projectIndexRow(project),
+      ...projectIndexRow(project, listedRegion(project, sites.byId.get(project.project_id))),
       display_stage: project.display_stage,
       planning_status: project.planning_status,
       construction_status: project.construction_status,

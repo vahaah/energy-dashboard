@@ -65,7 +65,7 @@ describe("homepage module graph", () => {
     expect(joined).not.toMatch(/maplibre-gl\.css/);
     expect(joined).not.toMatch(/maplibre\.css/);
     expect(joined).not.toMatch(/["']pmtiles["']/);
-    expect(files.some((file) => file.endsWith("static-map.ts") || file.endsWith("today-card-build.ts"))).toBe(false);
+    expect(files.some((file) => file.endsWith("static-map.ts") || file.endsWith("today-card-build.ts") || file.endsWith("location-map.ts"))).toBe(false);
     expect(files.some((file) => file.includes(`${join("ingest", "national-gas")}`))).toBe(false);
     expect(files.some((file) => file.includes(`${join("lib", "gas")}`))).toBe(false);
     expect(files.some((file) => file.includes(`${join("lib", "constraints")}`))).toBe(false);
@@ -117,5 +117,19 @@ describe("homepage module graph", () => {
       expect(joined).not.toMatch(/import\(\s*["']maplibre-gl["']/);
       expect(joined).not.toMatch(/import\(\s*["']pmtiles["']/);
     }
+  });
+
+  it("keeps MapLibre and the location raster off the project HTML and the homepage", () => {
+    const page = moduleGraph(resolve(process.cwd(), "src/app/projects/[id]/[slug]/page.tsx"));
+    const home = moduleGraph(resolve(process.cwd(), "src/app/page.tsx"));
+    const route = moduleGraph(resolve(process.cwd(), "src/app/projects/[id]/[slug]/map/[theme]/route.ts"));
+    for (const files of [page, home, route]) {
+      expect(files.some((file) => file === "maplibre-gl" || file.includes("maplibre-gl") || file === "pmtiles")).toBe(false);
+    }
+    expect(page.some((file) => file.endsWith("location-map.ts") || file.endsWith("static-map.ts"))).toBe(false);
+    expect(home.some((file) => file.endsWith("location-map.ts"))).toBe(false);
+    expect(route.some((file) => file.endsWith("static-map.ts"))).toBe(true);
+    expect(readFileSync(resolve(process.cwd(), "src/app/projects/[id]/[slug]/page.tsx"), "utf8")).not.toContain("queryPipe");
+    expect(readFileSync(resolve(process.cwd(), "src/app/page.tsx"), "utf8")).toContain("export const revalidate = 300");
   });
 });

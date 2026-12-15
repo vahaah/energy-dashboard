@@ -35,6 +35,7 @@ export type ProjectIndexRow = {
   power: string;
   connection: string;
   nation: string;
+  region: string | null;
 };
 
 export type StatusLine = {
@@ -117,7 +118,7 @@ function sourceLine(sourceId: EnergyProject["planning_source_id"], releaseId: st
   return "No source published";
 }
 
-export function projectIndexRow(project: EnergyProject): ProjectIndexRow {
+export function projectIndexRow(project: EnergyProject, region?: string | null): ProjectIndexRow {
   return {
     id: project.project_id,
     href: projectPath(project.project_id, project.name),
@@ -130,6 +131,7 @@ export function projectIndexRow(project: EnergyProject): ProjectIndexRow {
     power: measureLabel(project.power_mw, "MW"),
     connection: measureLabel(project.connection_capacity_mw, "MW"),
     nation: project.country ?? "Not published",
+    region: region === undefined ? project.region : region,
   };
 }
 
@@ -142,7 +144,7 @@ export function buildProjectsDocument(projects: readonly EnergyProject[]): Proje
     storage: storageEnergy(projects),
     shares,
     proposedExcluded: countExcludedFromOperating(projects),
-    rows: projects.map(projectIndexRow),
+    rows: projects.map((project) => projectIndexRow(project)),
   };
 }
 
