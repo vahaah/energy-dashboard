@@ -4,12 +4,7 @@ import { FatalError, RetryableError } from "workflow";
 import { setBlobReadbackSleepForTests } from "@/lib/blob-readback";
 import { resetNesoPaceForTests } from "@/lib/constraints/neso";
 import { MemoryTecStore, setTecStoreForTests } from "@/lib/projects/blob";
-import {
-  fetchTecRegister,
-  setNesoFetchSleepForTests,
-  tecQuarantineMessage,
-  validateTecRegister,
-} from "@/lib/projects/publish";
+import { fetchTecRegister, tecQuarantineMessage, validateTecRegister } from "@/lib/projects/publish";
 
 const TEC_HEADER =
   "Project Name,Customer Name,Connection Site,Stage,MW Connected,MW Increase / Decrease,Cumulative Total Capacity (MW),MW Effective From,Project Status,Agreement Type,HOST TO,Plant Type,Project ID,Project Number,Gate";
@@ -28,7 +23,6 @@ describe("TEC raw read-back", () => {
   afterEach(() => {
     setTecStoreForTests(null);
     setBlobReadbackSleepForTests(null);
-    setNesoFetchSleepForTests(null);
     resetNesoPaceForTests();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -80,7 +74,6 @@ describe("TEC raw read-back", () => {
   });
 
   it("follows an HTML download page and retries a timed-out CSV", async () => {
-    setNesoFetchSleepForTests(async () => undefined);
     setTecStoreForTests(new MemoryTecStore());
     const csv = `${TEC_HEADER}\n${TEC_ROW}\n`;
     const packageBody = {
@@ -120,7 +113,77 @@ describe("TEC raw read-back", () => {
     const fetched = await fetchTecRegister(new Date("2026-12-14T06:15:00.000Z"), 1, 0);
 
     expect(fetched.ok).toBe(true);
-    expect(fetched.raw?.startsWith("Project Name,")).toBe(true);
+    expect(fetched.raw?.includes("Project Name")).toBe(true);
     expect(downloads).toBe(2);
+  });
+
+  it("accepts a quoted header when Project Name is not the first column", async () => {
+    setTecStoreForTests(new MemoryTecStore());
+    const cells = TEC_HEADER.split(",");
+    const quoted = [cells[1], cells[0], ...cells.slice(2)].map((cell) => `"${cell}"`).join(",");
+    const csv = `${quoted}\n"Owner","Alpha Wind",Site,1,0,10,10,2027-01-01,Scoping,Embedded,NGET,Wind Onshore,P1,PRO-1,1\n`;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const href = String(url);
+        if (href.includes("/api/3/action/package_show")) {
+          return jsonResponse({
+            result: {
+              resources: [
+                {
+                  name: "TEC Register",
+                  format: "CSV",
+                  url: "https://api.neso.energy/dataset/tec/resource/tec/download/tec-register.csv",
+                  last_modified: "2026-12-14T12:00:00.000000",
+                },
+              ],
+            },
+          });
+        }
+        return new Response(csv, { status: 200, headers: { "content-type": "text/csv" } });
+      }),
+    );
+
+    const fetched = await fetchTecRegister(new Date("2026-12-14T06:15:00.000Z"), 1, 0);
+
+    expect(fetched.ok).toBe(true);
+    expect(fetched.raw?.startsWith('"Customer Name","Project Name"')).toBe(true);
+  });
+
+  it("paces a NESO retry by the datastore gap", async () => {
+    setTecStoreForTests(new MemoryTecStore());
+    const csv = `${TEC_HEADER}\n${TEC_ROW}\n`;
+    const times: number[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const href = String(url);
+        if (href.includes("/api/3/action/package_show")) {
+          return jsonResponse({
+            result: {
+              resources: [
+                {
+                  name: "TEC Register",
+                  format: "CSV",
+                  url: "https://api.neso.energy/dataset/tec/resource/tec/download/tec-register.csv",
+                  last_modified: "2026-12-14T12:00:00.000000",
+                },
+              ],
+            },
+          });
+        }
+        times.push(Date.now());
+        if (times.length === 1) {
+          throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+        }
+        return new Response(csv, { status: 200, headers: { "content-type": "text/csv" } });
+      }),
+    );
+
+    const fetched = await fetchTecRegister(new Date("2026-12-14T06:15:00.000Z"), 1, 40);
+
+    expect(fetched.ok).toBe(true);
+    expect(times).toHaveLength(2);
+    expect(times[1]! - times[0]!).toBeGreaterThanOrEqual(35);
   });
 });
