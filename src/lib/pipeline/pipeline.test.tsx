@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GET as pipelineCsvRoute } from "@/app/pipeline/projects.csv/route";
 import PipelinePage from "@/app/pipeline/page";
@@ -309,7 +309,10 @@ describe("pipeline page", () => {
       "How many renewable and storage projects are under construction, consented or in planning in Great Britain, by technology and nation. From DESNZ REPD.",
     );
     expect(PIPELINE_H1).toBe("What's in GB's pipeline of new energy projects?");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-15T12:00:00.000Z"));
     const html = renderToStaticMarkup(PipelinePage());
+    vi.useRealTimers();
     expect(html).toContain("pipeline of new energy projects");
     expect(html).toContain("July 2026 (Q2). Published 3 Aug 2026.");
     expect(html).toContain("7,668");
