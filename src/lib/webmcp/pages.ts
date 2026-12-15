@@ -115,6 +115,9 @@ function sourcesFor(route: Route, year: number): SourceCredit[] {
       return [GRID, OGL, NESO];
     case "/system/constraints":
       return [GRID, NESO];
+    case "/system/warnings":
+    case "/explained/grid-margin-notices":
+      return [GRID, elexon(year)];
     case "/system/balancing":
     case "/system/storage":
       return [GRID, NESO, elexon(year), OGL];

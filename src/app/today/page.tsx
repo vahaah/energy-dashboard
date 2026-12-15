@@ -13,6 +13,9 @@ import { peekOgCacheSnapshot } from "@/lib/og/peek";
 import { periodStartFromFacts, todayPageMetadata } from "@/lib/page-metadata";
 import { SITE_ORIGIN, TODAY_H1, TODAY_TITLE } from "@/lib/site";
 import { priceCapHomeCardCopy } from "@/lib/price-cap";
+import { WarningsTodayCard } from "@/components/warnings/today-card";
+import { buildWarningsView } from "@/lib/warnings/present";
+import { loadWarningsArchive } from "@/lib/warnings/reader";
 import {
   buildTodayPageModel,
   todayCitation,
@@ -32,9 +35,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TodayPage() {
   const now = new Date();
-  const [day, week] = await Promise.all([
+  const [day, week, warnings] = await Promise.all([
     loadDashboardPayload({ period: "day", now }).catch(() => null),
     loadDashboardPayload({ period: "week", now }).catch(() => null),
+    loadWarningsArchive().catch(() => null),
   ]);
   const model = buildTodayPageModel({ day, week, now });
   const priceCap = priceCapHomeCardCopy();
@@ -146,6 +150,8 @@ export default async function TodayPage() {
             </p>
           </Card>
         </section>
+
+        {warnings ? <WarningsTodayCard view={buildWarningsView(warnings, now)} /> : null}
 
         <section>
           <h2 className="text-heading-24 text-gray-1000">Today, yesterday and the past 7 days</h2>

@@ -49,6 +49,7 @@ describe("site nav shell", () => {
       "/map",
       "/assets",
       "/system/constraints",
+      "/system/warnings",
       "/system/balancing",
       "/power-cuts",
       "/system/storage",

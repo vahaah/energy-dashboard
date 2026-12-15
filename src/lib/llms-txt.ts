@@ -37,6 +37,8 @@ ${priceCapLlmsLine()}
 - [Map](https://grid.vahaah.com/map): interconnector and gas entry-point flows, power stations, DNO licence areas
 - [Storage](https://grid.vahaah.com/system/storage): battery and pumped-storage capacity, and what pumped storage is doing
 - [Constraints](https://grid.vahaah.com/system/constraints): published transmission constraint cost and volume (NESO, published with a lag)
+- [Grid warnings](https://grid.vahaah.com/system/warnings): Electricity Margin Notices from Elexon BMRS, including whether one is in force
+- [Margin notices explained](https://grid.vahaah.com/explained/grid-margin-notices): what an Electricity Margin Notice is, and NESO's Winter Outlook 2026/27
 - [Balancing](https://grid.vahaah.com/system/balancing#summary): NESO daily balancing cost by category, the BSUoS tariff, and an estimate of electricity traded with neighbouring countries
 - [Pipeline](https://grid.vahaah.com/pipeline): renewable and storage projects by stage, technology and nation (DESNZ REPD, quarterly)
 - [Projects](https://grid.vahaah.com/projects): planning, construction and connection status from REPD and the NESO TEC register

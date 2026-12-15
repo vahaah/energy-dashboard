@@ -46,6 +46,12 @@ export type ConstraintsPageModel = {
     boundaries: BoundaryDay[];
   } | null;
   publishingLag: string | null;
+  yearToDate: {
+    totalGbp: number;
+    fromDate: string;
+    dataDate: string;
+    financialYear: string | null;
+  } | null;
 };
 
 const EMPTY: ConstraintsPageModel = {
@@ -57,6 +63,7 @@ const EMPTY: ConstraintsPageModel = {
   latest: null,
   dayAhead: null,
   publishingLag: null,
+  yearToDate: null,
 };
 
 export function buildConstraintsPage(input: {
@@ -86,6 +93,31 @@ export function buildConstraintsPage(input: {
     latest: breakdown ? latestBreakdown(breakdown) : null,
     dayAhead: dayAhead ? dayAheadTable(dayAhead) : null,
     publishingLag: breakdown ? publishingLag(latestSettlement(breakdown), input.now) : null,
+    yearToDate: breakdown ? constraintYearToDate(breakdown) : null,
+  };
+}
+
+function constraintYearToDate(release: ConstraintRelease): ConstraintsPageModel["yearToDate"] {
+  if (release.bundle !== "breakdown" || release.breakdown.length === 0) {
+    return null;
+  }
+  let totalGbp = 0;
+  let fromDate = release.breakdown[0].settlement_date;
+  let dataDate = fromDate;
+  for (const row of release.breakdown) {
+    totalGbp += row.cost_gbp;
+    if (row.settlement_date < fromDate) {
+      fromDate = row.settlement_date;
+    }
+    if (row.settlement_date > dataDate) {
+      dataDate = row.settlement_date;
+    }
+  }
+  return {
+    totalGbp,
+    fromDate,
+    dataDate,
+    financialYear: release.financial_year,
   };
 }
 

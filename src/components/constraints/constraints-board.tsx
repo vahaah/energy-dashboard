@@ -1,4 +1,5 @@
 import { ConstraintSeries } from "@/components/constraints/constraint-series";
+import { formatGrouped } from "@/lib/format/quantity";
 import { Card } from "@/components/ui/card";
 import { TableScroll } from "@/components/ui/table-scroll";
 import {
@@ -39,6 +40,13 @@ export function ConstraintsBoard({ model }: { model: ConstraintsPageModel }) {
       ) : null}
       {model.cost ? (
         <Card title={CONSTRAINTS_COST_TITLE}>
+          {model.yearToDate ? (
+            <p className="mb-3 text-copy-16 text-pretty text-gray-1000" data-constraint-ytd={Math.round(model.yearToDate.totalGbp)}>
+              £{formatGrouped(Math.round(model.yearToDate.totalGbp), 0)} so far
+              {model.financialYear ? ` in ${nesoFinancialYearLabel(model.financialYear).replace(/\.$/, "")}` : ""}. Data
+              to {formatSettlementDate(model.yearToDate.dataDate)}.
+            </p>
+          ) : null}
           <p className="break-words text-copy-14 text-gray-900">{CONSTRAINTS_COST_SOURCE}</p>
           <p className="mt-2 text-copy-14 text-gray-900">{CONSTRAINTS_REVISIONS}</p>
           {model.earlierReleaseKept ? (

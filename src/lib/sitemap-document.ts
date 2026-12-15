@@ -16,6 +16,9 @@ import { SITEMAP_PATHS } from "@/lib/sitemap-routes";
 import type { CommodityPrice, EnergySnapshot } from "@/lib/types";
 import { readBalancingRelease } from "@/lib/balancing/load";
 import { peekWarmedPipe } from "@/lib/warm-envelope";
+import { latestPublishedAt } from "@/lib/warnings/model";
+import { loadWarningsArchive } from "@/lib/warnings/reader";
+import type { WarningsArchive } from "@/lib/warnings/schema";
 
 const GRID_LASTMOD_PATHS = new Set(["", "/today", "/data-health"]);
 const GAS_LASTMOD_PATHS = new Set(["/prices/gas"]);
@@ -34,6 +37,7 @@ export type SitemapStamps = {
   grid?: Date;
   gas?: Date;
   balancing?: Date;
+  warnings?: Date;
 };
 
 export function generateSitemaps(): { id: SitemapId }[] {
@@ -68,6 +72,9 @@ export function lastModifiedForPath(path: string, stamps: SitemapStamps): Date |
   }
   if (path === "/system/balancing") {
     return stamps.balancing;
+  }
+  if (path === "/system/warnings") {
+    return stamps.warnings;
   }
   return undefined;
 }
@@ -133,8 +140,14 @@ export async function sitemapEntries(id: SitemapId, now = new Date()): Promise<M
     case "projects":
       return projectEntries(catalogueLastModified().projects);
     case "pages": {
-      const stamps = await sitemapStamps(now).catch(() => ({}));
-      return pageEntries(stamps);
+      const [stamps, archive] = await Promise.all([
+        sitemapStamps(now).catch(() => ({})),
+        loadWarningsArchive().catch(() => null),
+      ]);
+      return [
+        ...pageEntries({ ...stamps, warnings: warningStamp(archive) }),
+        ...warningDayEntries(archive),
+      ];
     }
     default: {
       const exhaustive: never = id;
@@ -247,6 +260,40 @@ function escapeXml(value: string): string {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
+}
+
+function warningStamp(archive: WarningsArchive | null): Date | undefined {
+  const latest = archive ? latestPublishedAt(archive) : null;
+  if (!latest) {
+    return undefined;
+  }
+  const date = new Date(latest);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+/** Notice-day URLs. Kept beside the static list so a sitemap lastmod rewrite stays easy to rebase. */
+function warningDayEntries(archive: WarningsArchive | null): MetadataRoute.Sitemap {
+  if (!archive) {
+    return [];
+  }
+  const latestByDate = new Map<string, string>();
+  for (const notice of archive.notices) {
+    if (!notice.period_date) {
+      continue;
+    }
+    const current = latestByDate.get(notice.period_date);
+    if (!current || notice.published_at > current) {
+      latestByDate.set(notice.period_date, notice.published_at);
+    }
+  }
+  return [...latestByDate.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([date, published]) => ({
+      url: `${SITE_URL}/system/warnings/${date}`,
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+      lastModified: new Date(published),
+    }));
 }
 
 function pageEntries(stamps: SitemapStamps): MetadataRoute.Sitemap {

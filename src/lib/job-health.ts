@@ -14,6 +14,7 @@ export const CRON_JOB_IDS = [
   "cron-tec",
   "cron-northern-ireland",
   "cron-power-cuts",
+  "cron-warnings",
 ] as const;
 
 export type CronJobId = (typeof CRON_JOB_IDS)[number];
