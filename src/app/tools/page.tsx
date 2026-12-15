@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { MeterEnquiryLinks } from "@/components/intent-recovery";
 import { SeoPage } from "@/components/seo-page";
 import { ToolsBoard } from "@/components/tools/tools-board";
@@ -50,6 +51,11 @@ export default function ToolsPage() {
           <p className="text-label-12 text-gray-900">Tools</p>
           <h1 className="mt-2 text-heading-32 text-gray-1000">{TOOLS_H1}</h1>
           <p className="mt-3 max-w-3xl text-copy-16 text-gray-900">{TOOLS_STANDFIRST}</p>
+          <p className="mt-3 text-copy-14 text-gray-900">
+            <Link href="/directory" className="text-blue-700 underline-offset-2 hover:underline">
+              Directory of organisations and codes
+            </Link>
+          </p>
         </section>
       }
     >

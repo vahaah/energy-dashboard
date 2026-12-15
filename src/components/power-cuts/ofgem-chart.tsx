@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { OfgemCiCml } from "@/lib/power-cuts/ofgem";
 import { OFGEM_CI_CML_ATTRIBUTION } from "@/lib/attribution";
 import { TableScroll } from "@/components/ui/table-scroll";
@@ -29,8 +30,11 @@ export function OfgemContext({ data }: { data: OfgemCiCml }) {
       </h2>
       <p className="mt-2 max-w-3xl text-copy-14 text-gray-900">
         Ofgem RIIO-ED2 annual figures for {data.year}. Customer interruptions (CI) are {data.ci_unit}. Customer
-        minutes lost (CML) are {data.cml_unit} per connected customer. A higher number is worse. The mark on each
-        bar is that operator&apos;s target. {data.note}
+        minutes lost (CML) are {data.cml_unit} per connected customer.         A higher number is worse. The mark on each
+        bar is that operator&apos;s target. {data.note}{" "}
+        <Link href="/power-cuts/reliability" className="text-blue-700 underline-offset-2 hover:underline">
+          Reliability league
+        </Link>
       </p>
       <TableScroll className="mt-4">
         <table className="w-full min-w-[44rem] border-collapse text-left text-copy-14">

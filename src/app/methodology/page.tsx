@@ -77,6 +77,14 @@ export default function MethodologyPage() {
             <Link href="/data-sources" className="text-blue-700 underline-offset-2 hover:underline">
               Data sources
             </Link>
+            . When each series last arrived is on{" "}
+            <Link href="/data-health" className="text-blue-700 underline-offset-2 hover:underline">
+              data health
+            </Link>
+            . The public JSON is the{" "}
+            <Link href="/api" className="text-blue-700 underline-offset-2 hover:underline">
+              API
+            </Link>
             .
           </p>
         </section>

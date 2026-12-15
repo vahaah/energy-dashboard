@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { ProjectsBoard, ProjectsSearchBoard } from "@/components/projects/projects-board";
 import { SeoPage } from "@/components/seo-page";
@@ -52,6 +53,15 @@ export default function ProjectsPage() {
           <p className="text-label-12 text-gray-900">{PROJECTS_EYEBROW}</p>
           <h1 className="mt-2 text-heading-32 text-gray-1000">{PROJECTS_H1}</h1>
           <p className="mt-3 max-w-3xl text-copy-16 text-gray-900">{PROJECTS_STANDFIRST}</p>
+          <p className="mt-3 text-copy-14 text-gray-900">
+            <Link href="/pipeline" className="text-blue-700 underline-offset-2 hover:underline">
+              Pipeline
+            </Link>
+            {" · "}
+            <Link href="/assets" className="text-blue-700 underline-offset-2 hover:underline">
+              Operating stations
+            </Link>
+          </p>
         </section>
       }
     >

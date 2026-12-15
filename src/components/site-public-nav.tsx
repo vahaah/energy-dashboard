@@ -5,6 +5,8 @@ export const SITE_NAV_LINKS = [
   { href: "/today", label: "Today" },
   { href: "/map", label: "Map" },
   { href: "/assets", label: "Assets" },
+  { href: "/pipeline", label: "Pipeline" },
+  { href: "/directory", label: "Directory" },
   { href: "/records", label: "Records" },
   { href: "/prices/gas", label: "Gas price" },
   { href: "/explained/price-cap", label: "Price cap" },

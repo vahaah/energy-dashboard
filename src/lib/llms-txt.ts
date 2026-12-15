@@ -19,6 +19,8 @@ export function buildLlmsTxt(payload: DashboardPayload | null, balancingLine?: s
 
 > Grid is a free view of Great Britain's electricity and gas system, updated hourly from public data: Elexon BMRS, NESO, the NESO Carbon Intensity API and Sheffield Solar PV_Live for electricity; National Gas, the U.S. EIA and the World Bank for gas and oil. Made by Alex Vakhitov (https://vahaah.com). Every figure carries its source, time and unit. The code is MIT. Grid's derived data is CC BY 4.0, with credit to Grid. Upstream data stays under each source's own licence and attribution: https://grid.vahaah.com/data-sources.
 
+Last updated: ${cite.kind === "numbers" ? cite.dateLabel : "15 December 2026"}.
+
 ${latest}
 ${sapLine}
 ${balancingLine ?? "Latest GB balancing costs are on https://grid.vahaah.com/system/balancing. Source: NESO."}
@@ -29,6 +31,7 @@ ${priceCapLlmsLine()}
 - [What's powering electricity in Great Britain](https://grid.vahaah.com/): the latest half-hour, with day, week, year and all-time views
 - [GB gas price today](https://grid.vahaah.com/prices/gas): GB System Average Price, Henry Hub, World Bank Europe gas and Japan LNG
 - [${priceCapTitle().replace(" | Grid", "")}](https://grid.vahaah.com/explained/price-cap): Ofgem's published January 2027 price cap, and what sets it
+- [Ofgem price cap history](https://grid.vahaah.com/explained/price-cap/history): typical dual-fuel bill by cap period since 2019, and unit rates where Ofgem published a GB average
 - [GB electricity records](https://grid.vahaah.com/records): records since Grid's records began, next to NESO's official records
 - [GB gas system](https://grid.vahaah.com/gas): National Transmission System supply, demand, linepack and storage by gas day
 - [GB grid balancing costs and BSUoS](https://grid.vahaah.com/system/balancing#summary): NESO daily balancing costs by category, the BSUoS tariff, a per-household estimate, and a separate estimate of electricity traded with neighbouring countries
@@ -44,6 +47,7 @@ ${priceCapLlmsLine()}
 - [Whole energy](https://grid.vahaah.com/system/whole-energy): UK annual energy balance 2025 (DUKES 2026), not today's figures
 - [Northern Ireland](https://grid.vahaah.com/electricity/northern-ireland): NI and all-island electricity, kept outside GB totals
 - [Power cuts](https://grid.vahaah.com/power-cuts): power cuts reported by network operators in parts of England and Wales, updated every 15 minutes; Scotland and Northern Ireland are not covered yet
+- [Power cut reliability by network](https://grid.vahaah.com/power-cuts/reliability): Ofgem customer interruptions and minutes lost by distribution network, 2024/25
 - [Changes](https://grid.vahaah.com/changes): changes found in published registers, with evidence
 - [Directory](https://grid.vahaah.com/directory): who holds an MPID or industry code, by date
 - [Tools](https://grid.vahaah.com/tools): official services by task (bills, network operators, power cuts, gas emergencies)

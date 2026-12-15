@@ -21,6 +21,20 @@ export const SEARCH_TASKS: readonly SearchTask[] = [
     keywords: "price cap energy bills ofgem january",
   },
   {
+    id: "price-cap-history",
+    title: "Price cap history",
+    detail: "Ofgem cap by period since 2019",
+    href: "/explained/price-cap/history",
+    keywords: "price cap history ofgem unit rates quarters",
+  },
+  {
+    id: "power-cut-reliability",
+    title: "Power cut reliability",
+    detail: "Interruptions and minutes lost by network",
+    href: "/power-cuts/reliability",
+    keywords: "power cut reliability dno network interruptions minutes lost ofgem",
+  },
+  {
     id: "today",
     title: "Electricity today",
     detail: "Mix, carbon and the wholesale price",

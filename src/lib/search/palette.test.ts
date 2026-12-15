@@ -56,7 +56,10 @@ describe("header search", () => {
 
   it("offers the key pages, including an empty query", () => {
     expect(searchTasks("").map((task) => task.id)).toEqual(SEARCH_TASKS.map((task) => task.id));
-    expect(searchTasks("price cap").map((task) => task.href)).toEqual(["/explained/price-cap"]);
+    expect(searchTasks("price cap").map((task) => task.href)).toEqual([
+      "/explained/price-cap",
+      "/explained/price-cap/history",
+    ]);
     expect(searchTasks("wholesale price").map((task) => task.href)).toContain("/today");
     expect(searchTasks("balancing").map((task) => task.href)).toEqual(["/system/balancing"]);
     expect(searchTasks("ena").map((task) => task.href)).toEqual(["/tools"]);

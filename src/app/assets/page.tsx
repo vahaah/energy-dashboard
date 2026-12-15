@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AssetDirectory } from "@/components/asset-directory";
 import { CountColumns } from "@/components/count-columns";
 import { SeoPage } from "@/components/seo-page";
@@ -36,7 +37,11 @@ export default function AssetsPage() {
       })}
       cite={
         <p>
-          Operating stations from DESNZ (REPD) and DESNZ (DUKES 5.11), interconnectors from Elexon and gas terminals from National Gas. A site in both registers is counted once.
+          Operating stations from DESNZ (REPD) and DESNZ (DUKES 5.11), interconnectors from Elexon and gas terminals from National Gas. A site in both registers is counted once. Projects still in planning are in the{" "}
+          <Link href="/pipeline" className="text-blue-700 underline-offset-2 hover:underline">
+            pipeline
+          </Link>
+          .
         </p>
       }
       citation={`Grid, "Power assets", grid.vahaah.com/assets, accessed ${formatLondonDayMonthYear(getLondonDate(new Date()))}.`}

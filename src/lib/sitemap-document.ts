@@ -11,7 +11,9 @@ import { loadProjectCatalogue } from "@/lib/projects/load";
 import { projectPath } from "@/lib/projects/href";
 import { assetDetailIndexable, projectDetailIndexable } from "@/lib/seo/indexable";
 import { SITE_URL } from "@/lib/site";
+import { loadPowerCutsSnapshot } from "@/lib/power-cuts/reader";
 import { contentRevision } from "@/lib/sitemap-content-revision";
+import { checkedInPageDataDate, ofgemCiCmlDataDate, projectRecordLastModified } from "@/lib/sitemap-freshness";
 import { SITEMAP_PATHS } from "@/lib/sitemap-routes";
 import type { CommodityPrice, EnergySnapshot } from "@/lib/types";
 import { readBalancingRelease } from "@/lib/balancing/load";
@@ -34,6 +36,7 @@ export type SitemapStamps = {
   grid?: Date;
   gas?: Date;
   balancing?: Date;
+  powerCuts?: Date;
 };
 
 export function generateSitemaps(): { id: SitemapId }[] {
@@ -69,12 +72,15 @@ export function lastModifiedForPath(path: string, stamps: SitemapStamps): Date |
   if (path === "/system/balancing") {
     return stamps.balancing;
   }
+  if (path === "/power-cuts") {
+    return stamps.powerCuts;
+  }
   return undefined;
 }
 
-/** Live data stamp when the route has one, otherwise the last commit of the page sources. */
+/** Live data stamp, then the checked-in dataset date, then the last commit of the page sources. */
 export function pageLastModified(path: string, stamps: SitemapStamps): Date | undefined {
-  return lastModifiedForPath(path, stamps) ?? contentRevision(path);
+  return lastModifiedForPath(path, stamps) ?? checkedInPageDataDate(path) ?? contentRevision(path);
 }
 
 export function latestCommodityTimestamp(
@@ -131,7 +137,7 @@ export async function sitemapEntries(id: SitemapId, now = new Date()): Promise<M
     case "assets":
       return assetEntries(catalogueLastModified().assets);
     case "projects":
-      return projectEntries(catalogueLastModified().projects);
+      return projectEntries(now);
     case "pages": {
       const stamps = await sitemapStamps(now).catch(() => ({}));
       return pageEntries(stamps);
@@ -144,11 +150,12 @@ export async function sitemapEntries(id: SitemapId, now = new Date()): Promise<M
 }
 
 export async function sitemapIndexXml(now = new Date()): Promise<string> {
-  const catalogue = catalogueLastModified();
-  const pages = await sitemapEntries("pages", now);
-  const children = SITEMAP_IDS.map((id) => ({
-    loc: `${SITE_URL}${sitemapChildPath(id)}`,
-    lastmod: indexLastModified(id, pages, catalogue, now),
+  const listed = await Promise.all(
+    SITEMAP_IDS.map(async (id) => ({ id, entries: await sitemapEntries(id, now) })),
+  );
+  const children = listed.map((child) => ({
+    loc: `${SITE_URL}${sitemapChildPath(child.id)}`,
+    lastmod: latestEntryLastModified(child.entries, now),
   }));
   return renderSitemapIndex(children);
 }
@@ -174,26 +181,6 @@ export function xmlResponse(body: string, status = 200): Response {
       "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
     },
   });
-}
-
-function indexLastModified(
-  id: SitemapId,
-  pages: MetadataRoute.Sitemap,
-  catalogue: { assets: Date; projects: Date },
-  builtAt: Date,
-): Date {
-  switch (id) {
-    case "pages":
-      return latestEntryLastModified(pages, builtAt);
-    case "assets":
-      return catalogue.assets;
-    case "projects":
-      return catalogue.projects;
-    default: {
-      const exhaustive: never = id;
-      return exhaustive;
-    }
-  }
 }
 
 function latestEntryLastModified(entries: MetadataRoute.Sitemap, fallback: Date): Date {
@@ -272,31 +259,34 @@ function assetEntries(lastModified: Date): MetadataRoute.Sitemap {
     }));
 }
 
-function projectEntries(lastModified: Date): MetadataRoute.Sitemap {
-  return loadProjectCatalogue()
-    .projects.filter(projectDetailIndexable)
-    .map((project) => ({
-      url: `${SITE_URL}${projectPath(project.project_id, project.name)}`,
-      changeFrequency: "weekly" as const,
-      priority: 0.4,
-      lastModified,
-    }));
+function projectEntries(now: Date): MetadataRoute.Sitemap {
+  const catalogue = loadProjectCatalogue();
+  const snapshot = catalogueLastModified().projects;
+  return catalogue.projects.filter(projectDetailIndexable).map((project) => ({
+    url: `${SITE_URL}${projectPath(project.project_id, project.name)}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.4,
+    lastModified: projectRecordLastModified(project, catalogue.changes.events, now) ?? snapshot,
+  }));
 }
 
 async function sitemapStamps(now: Date): Promise<SitemapStamps> {
-  const [snapshots, prices, balancing] = await Promise.all([
+  const [snapshots, prices, balancing, powerCuts] = await Promise.all([
     peekWarmedPipe<EnergySnapshot>("snapshots_range", getHeadlineSnapshotsQueryParams(now), {
       range: "24h",
       now,
     }),
     peekLatestPrices(now),
     readBalancingRelease().catch(() => null),
+    loadPowerCutsSnapshot().catch(() => null),
   ]);
   const generated = balancing?.generated_at ? new Date(balancing.generated_at) : undefined;
+  const fetched = powerCuts?.fetchedAt ? new Date(powerCuts.fetchedAt) : undefined;
   return {
     grid: gridTimestamp(snapshots, now),
     gas: latestCommodityTimestamp(prices),
     balancing: generated && !Number.isNaN(generated.getTime()) ? generated : undefined,
+    powerCuts: fetched && !Number.isNaN(fetched.getTime()) ? fetched : ofgemCiCmlDataDate(),
   };
 }
 

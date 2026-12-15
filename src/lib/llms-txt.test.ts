@@ -138,6 +138,7 @@ describe("llms.txt", () => {
     const cite = homepageCiteFromPayload(payload());
     expect(cite.kind).toBe("numbers");
     expect(text).toContain("# Grid");
+    expect(text).toContain("Last updated:");
     expect(text).toContain("https://grid.vahaah.com/today");
     expect(text).toContain("https://grid.vahaah.com/api");
     expect(text).toContain("get_price_cap");
