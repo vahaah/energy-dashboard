@@ -142,6 +142,11 @@ describe("workflow budget", () => {
     expect(fatalAt).toBeGreaterThan(gasAt);
     expect(prices).toContain("fetchSapStep");
     expect(prices).toContain("if (!posted.ok)");
+    expect(electricity).toContain('recordJobSuccessStep("cron", nowIso)');
+    expect(electricity).toContain('recordJobSuccessStep("cron-warm", nowIso)');
+    expect(electricity).toContain('recordJobFailureStep("cron", message)');
+    expect(electricity).toContain('recordJobFailureStep("cron-warm", message)');
+    expect(electricity).not.toContain("recordJobSuccessStep(job");
   });
 
   it("backs off 30s then 2m, and treats 400 as fatal", () => {
@@ -234,7 +239,7 @@ describe("workflow budget", () => {
     expect(info).toHaveBeenCalledWith("[workflow] slot skipped", { job: "electricity" });
     expect(error).not.toHaveBeenCalled();
 
-    await electricitySlot(slot, "owner-b", "2026-10-21T02:07:00.000Z");
+    await electricitySlot(slot, "owner-b", "2026-10-21T02:07:00.000Z", "cron-warm");
     expect(fetchSpy).not.toHaveBeenCalled();
     info.mockRestore();
     error.mockRestore();

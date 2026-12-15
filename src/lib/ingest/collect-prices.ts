@@ -36,6 +36,8 @@ export const EIA_BACKFILL_LOOKBACK_DAYS = 400;
 /** First `/api/cron-prices` slot after 00:00 UTC (vercel.json 00:30 / 06:30 / 12:30 / 18:30). */
 export const EIA_BACKFILL_CRON_UTC_HOUR = 0;
 export const EIA_SOURCE_CREDIT = "Source: U.S. Energy Information Administration";
+/** EIA v2 often answers after the 12s default. Three attempts stay inside the step. */
+export const EIA_FETCH_TIMEOUT_MS = 25_000;
 
 export function eiaApiKeyFromEnv(value: string | undefined): string | null {
   if (!value || value === "DEMO_KEY") {
@@ -83,7 +85,8 @@ export async function fetchEiaRange(
   const batches = await Promise.all(
     EIA_COMMODITIES.map(async ({ series, commodity, unit, currency }) => {
       const json = await fetchJson<{ response?: { data?: EIAPriceData[] } }>(
-        buildEiaSeriesUrl(series, apiKey, start, end)
+        buildEiaSeriesUrl(series, apiKey, start, end),
+        { timeoutMs: EIA_FETCH_TIMEOUT_MS }
       );
       const rows: PriceRow[] = [];
       for (const row of json.response?.data ?? []) {
