@@ -37,7 +37,8 @@ function MilestoneChart({ items }: { items: ProjectMilestone[] }) {
   const span = Math.max(latest - earliest, 1);
   return (
     <div>
-      <div className="relative mb-4 h-2 rounded-full bg-gray-alpha-400" aria-hidden="true">
+      <div className="relative mb-4 h-3" aria-hidden="true">
+        <div className="absolute top-1/2 right-2 left-2 h-2 -translate-y-1/2 rounded-full bg-gray-alpha-400" />
         {items.map((item) => {
           const at = Date.parse(`${item.iso}T00:00:00Z`);
           const percent = items.length === 1 ? 0 : ((at - earliest) / span) * 100;
@@ -45,8 +46,8 @@ function MilestoneChart({ items }: { items: ProjectMilestone[] }) {
           return (
             <span
               key={`${item.label}-${item.iso}`}
-              className={`absolute top-1/2 size-3 -translate-y-1/2 rounded-full ${current ? "bg-gray-1000" : "bg-gray-900"}`}
-              style={{ left: `calc(${percent}% - 6px)` }}
+              className={`absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${current ? "bg-gray-1000" : "bg-gray-900"}`}
+              style={{ left: `calc(8px + (100% - 16px) * ${percent / 100})` }}
             />
           );
         })}
