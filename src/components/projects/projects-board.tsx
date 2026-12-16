@@ -70,12 +70,14 @@ export function ProjectsBoard({
       stage: parseAsString.withDefault("all"),
       technology: parseAsString.withDefault("all"),
       nation: parseAsString.withDefault("all"),
+      region: parseAsString.withDefault("all"),
     },
     { history: "replace", shallow: true, scroll: false },
   );
   const stage = filters.stage;
   const technology = filters.technology;
   const nation = filters.nation;
+  const region = filters.region;
   const [page, setPage] = useState(1);
   const urlChanged = seenUrl !== urlQuery;
   if (urlChanged) {
@@ -86,8 +88,8 @@ export function ProjectsBoard({
   const query = (urlChanged ? null : typed) ?? urlQuery;
   const [remote, setRemote] = useState<{ key: string; page: RemotePage } | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
-  const request: ProjectListQuery = { q: debouncedQuery, stage, technology, nation, page };
-  const requestKey = `${debouncedQuery}\n${stage}\n${technology}\n${nation}\n${page}`;
+  const request: ProjectListQuery = { q: debouncedQuery, stage, technology, nation, region, page };
+  const requestKey = `${debouncedQuery}\n${stage}\n${technology}\n${nation}\n${region}\n${page}`;
   const initial = isDefaultProjectQuery(request);
   const failed = !initial && failedKey === requestKey;
   const loading = !initial && remote?.key !== requestKey && !failed;
@@ -115,6 +117,9 @@ export function ProjectsBoard({
     if (nation !== "all") {
       params.set("nation", nation);
     }
+    if (region !== "all") {
+      params.set("region", region);
+    }
     if (page !== 1) {
       params.set("page", String(page));
     }
@@ -139,7 +144,7 @@ export function ProjectsBoard({
         setFailedKey(key);
       });
     return () => controller.abort();
-  }, [debouncedQuery, initial, nation, page, requestKey, stage, technology]);
+  }, [debouncedQuery, initial, nation, page, region, requestKey, stage, technology]);
 
   const loaded = !initial && remote?.key === requestKey ? remote.page : null;
   const slice = initial ? list.rows : (loaded?.projects ?? []);
@@ -250,7 +255,7 @@ export function ProjectsBoard({
             </nav>
           }
         >
-          <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <ChoiceSelect
               label="Stage"
               name="stage"
@@ -280,6 +285,16 @@ export function ProjectsBoard({
                 setPage(1);
               }}
               options={[{ value: "all", label: "All nations" }, ...facets.nations.map((item) => ({ value: item, label: item }))]}
+            />
+            <ChoiceSelect
+              label="Region"
+              name="region"
+              value={region}
+              onValueChange={(value) => {
+                void setFilters({ region: value });
+                setPage(1);
+              }}
+              options={[{ value: "all", label: "All regions" }, ...facets.regions.map((item) => ({ value: item, label: item }))]}
             />
           </div>
           <label className="mt-3 flex min-w-0 flex-col gap-1 text-label-13 text-gray-900">

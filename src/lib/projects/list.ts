@@ -12,6 +12,7 @@ export type ProjectListQuery = {
   stage: string;
   technology: string;
   nation: string;
+  region: string;
   page: number;
 };
 
@@ -20,6 +21,7 @@ export const PROJECT_LIST_DEFAULT: ProjectListQuery = {
   stage: "all",
   technology: "all",
   nation: "all",
+  region: "all",
   page: 1,
 };
 
@@ -56,11 +58,13 @@ export function projectFacets(rows: readonly ProjectIndexRow[]): {
   stages: string[];
   technologies: string[];
   nations: string[];
+  regions: string[];
 } {
   return {
     stages: unique(rows.map((row) => row.displayStage).filter((value) => value !== "Unknown")),
     technologies: unique(rows.map((row) => row.technology)),
     nations: unique(rows.map((row) => row.nation)),
+    regions: unique(rows.map((row) => row.region).filter((value): value is string => value !== null && value.length > 0)),
   };
 }
 
@@ -74,6 +78,7 @@ export function isDefaultProjectQuery(query: ProjectListQuery): boolean {
     query.stage === "all" &&
     query.technology === "all" &&
     query.nation === "all" &&
+    query.region === "all" &&
     query.page === 1
   );
 }
@@ -88,6 +93,9 @@ export function queryProjectRows(rows: readonly ProjectIndexRow[], query: Projec
       return false;
     }
     if (query.nation !== "all" && row.nation !== query.nation) {
+      return false;
+    }
+    if (query.region !== "all" && row.region !== query.region) {
       return false;
     }
     if (needle.length === 0) {
