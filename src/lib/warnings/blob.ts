@@ -21,11 +21,17 @@ export async function readWarningsBlob(pathname: string): Promise<WarningsArchiv
   if (!stored?.body) {
     return null;
   }
-  return parseWarningsArchive(stored.body);
+  const parsed = parseWarningsArchive(stored.body);
+  if (!parsed) {
+    throw new Error("warnings archive did not parse");
+  }
+  return parsed;
 }
 
-export async function publishWarningsArchive(archive: WarningsArchive): Promise<void> {
-  const previous = await readWarningsBlob(WARNINGS_LATEST_PATH).catch(() => null);
+export async function publishWarningsArchive(
+  archive: WarningsArchive,
+  previous: WarningsArchive | null,
+): Promise<void> {
   const body = JSON.stringify(archive);
   if (previous) {
     await put(WARNINGS_PREVIOUS_PATH, JSON.stringify(previous), {

@@ -1,7 +1,20 @@
 import { gridEyebrow, type OgCard } from "@/lib/og/model";
-import { KIND_LABEL } from "@/lib/warnings/copy";
+import { KIND_LABEL, WARNINGS_UNAVAILABLE } from "@/lib/warnings/copy";
 import { formatMw, formatNoticeDate } from "@/lib/warnings/model";
 import type { WarningsView } from "@/lib/warnings/present";
+
+export function buildWarningsUnavailableOgCard(): OgCard {
+  return {
+    eyebrow: gridEyebrow("Warnings"),
+    title: "Not yet available",
+    kicker: WARNINGS_UNAVAILABLE,
+    metrics: [],
+    mix: [],
+    stamp: null,
+    source: "Elexon BMRS",
+    cached: false,
+  };
+}
 
 export function buildWarningsOgCard(view: WarningsView): OgCard {
   return {

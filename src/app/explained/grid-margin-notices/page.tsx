@@ -12,6 +12,7 @@ import {
   EXPLAINER_H1,
   EXPLAINER_STANDFIRST,
   EXPLAINER_TITLE,
+  WARNINGS_UNAVAILABLE,
   WINTER_OUTLOOK_DOCUMENT,
   WINTER_OUTLOOK_URL,
   warningsAttribution,
@@ -33,12 +34,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function GridMarginNoticesPage() {
   const now = new Date();
-  const view = buildWarningsView(await loadWarningsArchive(), now);
+  const loaded = await loadWarningsArchive();
+  const view = loaded.status === "ready" ? buildWarningsView(loaded.archive, now) : null;
   const attribution = warningsAttribution(now.getUTCFullYear());
   const peak =
-    view.year.peakExcludedMw != null && view.year.peakExcludedDate
+    view && view.year.peakExcludedMw != null && view.year.peakExcludedDate
       ? `${formatMw(view.year.peakExcludedMw)} MW on ${formatNoticeDate(view.year.peakExcludedDate)}`
-      : "the figure printed on the notice";
+      : null;
+  const countAnswer = view
+    ? `In ${view.year.year} so far there are ${view.year.notices} Electricity Margin Notices, including revisions, on ${view.year.days} days${view.year.firstDate ? `, the first on ${formatNoticeDate(view.year.firstDate)}` : ""}. ${view.year.cancellations} cancellations sit alongside them and are not in that count. The last 30 days cover ${view.recent.notices} notices on ${view.recent.days} days. BMRS also holds three notices for 8 January 2025, then a cancellation. The 2021 to 2024 responses contain no Electricity Margin Notice.`
+    : WARNINGS_UNAVAILABLE;
   const faqs = [
     {
       question: "What is an Electricity Margin Notice?",
@@ -62,7 +67,7 @@ export default async function GridMarginNoticesPage() {
     },
     {
       question: "How many notices has BMRS published?",
-      answer: `In ${view.year.year} so far there are ${view.year.notices} Electricity Margin Notices, including revisions, on ${view.year.days} days${view.year.firstDate ? `, the first on ${formatNoticeDate(view.year.firstDate)}` : ""}. ${view.year.cancellations} cancellations sit alongside them and are not in that count. The last 30 days cover ${view.recent.notices} notices on ${view.recent.days} days. BMRS also holds three notices for 8 January 2025, then a cancellation. The 2021 to 2024 responses contain no Electricity Margin Notice.`,
+      answer: countAnswer,
     },
   ];
   const schema = pageJsonLd({
@@ -85,7 +90,15 @@ export default async function GridMarginNoticesPage() {
         cite={<p>{EXPLAINER_STANDFIRST}</p>}
         citation={`Grid, "Grid margin notices explained", grid.vahaah.com/explained/grid-margin-notices, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${attribution} NESO Winter Outlook 2026/27.`}
         share={{ url: `${SITE_ORIGIN}/explained/grid-margin-notices`, title: EXPLAINER_TITLE }}
-        updated={<p className="text-label-13 text-gray-900">Last updated <time dateTime={view.updatedIso}>{view.updated}</time></p>}
+        updated={
+          view ? (
+            <p className="text-label-13 text-gray-900">
+              Last updated <time dateTime={view.updatedIso}>{view.updated}</time>
+            </p>
+          ) : (
+            <p className="text-label-13 text-gray-900">{WARNINGS_UNAVAILABLE}</p>
+          )
+        }
       >
         <section>
           <h2 className="text-heading-24 text-gray-1000">What the notice is</h2>
@@ -113,8 +126,12 @@ export default async function GridMarginNoticesPage() {
           <h2 className="text-heading-24 text-gray-1000">Constraints</h2>
           <p className="mt-2 max-w-3xl text-copy-16 text-gray-900">
             The excluded megawatts are generation NESO is not counting towards the margin because the network cannot
-            use it all. In {view.year.year} the highest figure on a notice is {peak}. That is a statement about one
-            period, not an annual total. Constraint cost, which is a different series and lags the day it describes, is
+            use it all.{" "}
+            {view && peak
+              ? `In ${view.year.year} the highest figure on a notice is ${peak}.`
+              : "The figure is the one printed on the notice."}{" "}
+            That is a statement about one period, not an annual total. Constraint cost, which is a different series and
+            lags the day it describes, is
             on{" "}
             <Link href="/system/constraints" className="text-blue-700 underline-offset-2 hover:underline">
               the constraints page
@@ -143,11 +160,10 @@ export default async function GridMarginNoticesPage() {
         <section>
           <h2 className="text-heading-24 text-gray-1000">What BMRS holds</h2>
           <p className="mt-2 max-w-3xl text-copy-16 text-gray-900">
-            In {view.year.year} so far, BMRS has {view.year.notices} Electricity Margin Notices, including revisions, on{" "}
-            {view.year.days} days
-            {view.year.firstDate ? `, starting ${formatNoticeDate(view.year.firstDate)}` : ""}. The last 30 days account
-            for {view.recent.notices} of them, on {view.recent.days} days. 8 January 2025 also has three notices and a
-            cancellation. A check of the 2021 to 2024 SYSWARN responses found no Electricity Margin Notice. The list,
+            {view
+              ? `In ${view.year.year} so far, BMRS has ${view.year.notices} Electricity Margin Notices, including revisions, on ${view.year.days} days${view.year.firstDate ? `, starting ${formatNoticeDate(view.year.firstDate)}` : ""}. The last 30 days account for ${view.recent.notices} of them, on ${view.recent.days} days. 8 January 2025 also has three notices and a cancellation. A check of the 2021 to 2024 SYSWARN responses found no Electricity Margin Notice.`
+              : WARNINGS_UNAVAILABLE}{" "}
+            The list,
             the day pages and the downloads are on{" "}
             <Link href="/system/warnings" className="text-blue-700 underline-offset-2 hover:underline">
               grid warnings

@@ -51,10 +51,7 @@ export function noticeAction(notice: WarningNotice, earlier: readonly WarningNot
   return prior ? "revision" : "issue";
 }
 
-export function marginYear(notices: readonly WarningNotice[], year: number): MarginYear {
-  const rows = notices.filter(
-    (notice) => notice.kind === "electricity_margin_notice" && notice.period_date?.startsWith(`${year}-`),
-  );
+function marginSummary(rows: readonly WarningNotice[], year: number): MarginYear {
   const issues = rows.filter((notice) => !notice.cancellation);
   const byDate = new Map<string, MarginDay>();
   for (const notice of rows) {
@@ -105,29 +102,24 @@ export function marginYear(notices: readonly WarningNotice[], year: number): Mar
   };
 }
 
+export function marginYear(notices: readonly WarningNotice[], year: number): MarginYear {
+  return marginSummary(
+    notices.filter(
+      (notice) => notice.kind === "electricity_margin_notice" && notice.period_date?.startsWith(`${year}-`),
+    ),
+    year,
+  );
+}
+
 export function recentMargin(notices: readonly WarningNotice[], now: Date, days = 30): MarginYear {
   const end = getLondonDate(now);
   const start = addUtcDays(end, -(days - 1));
   const year = Number(end.slice(0, 4));
   const window = notices.filter((notice) => {
     const date = notice.period_date;
-    return (
-      notice.kind === "electricity_margin_notice" &&
-      date != null &&
-      date >= start &&
-      date <= end
-    );
+    return notice.kind === "electricity_margin_notice" && date != null && date >= start && date <= end;
   });
-  const counted = marginYear(window, year);
-  const extraYears = new Set(
-    window.flatMap((notice) => (notice.period_date ? [notice.period_date.slice(0, 4)] : [])),
-  );
-  if (extraYears.size <= 1) {
-    return counted;
-  }
-  const issues = window.filter((notice) => !notice.cancellation && notice.period_date);
-  const dates = [...new Set(issues.map((notice) => notice.period_date as string))].sort();
-  return { ...counted, notices: issues.length, days: dates.length };
+  return marginSummary(window, year);
 }
 
 export function activeWarnings(notices: readonly WarningNotice[], now: Date): ActiveWarning[] {

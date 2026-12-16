@@ -28,11 +28,12 @@ export async function GET(request: Request) {
   }
   const now = new Date();
   try {
-    const previous = (await readWarningsBlob(WARNINGS_LATEST_PATH).catch(() => null)) ?? readFixtureArchive();
+    const stored = await readWarningsBlob(WARNINGS_LATEST_PATH);
+    const base = stored ?? readFixtureArchive();
     const window = recentSyswarnWindow(now);
     const incoming = await fetchSyswarnRange(window.from, window.to);
-    const archive = buildArchive(mergeNotices(previous.notices, incoming), now);
-    await publishWarningsArchive(archive);
+    const archive = buildArchive(mergeNotices(base.notices, incoming), now);
+    await publishWarningsArchive(archive, stored);
     revalidateWarnings();
     await recordJobSuccess("cron-warnings", now);
     console.info("[cron-warnings] published", {

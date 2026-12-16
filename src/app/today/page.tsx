@@ -151,7 +151,9 @@ export default async function TodayPage() {
           </Card>
         </section>
 
-        {warnings ? <WarningsTodayCard view={buildWarningsView(warnings, now)} /> : null}
+        <WarningsTodayCard
+          view={warnings?.status === "ready" ? buildWarningsView(warnings.archive, now) : null}
+        />
 
         <section>
           <h2 className="text-heading-24 text-gray-1000">Today, yesterday and the past 7 days</h2>

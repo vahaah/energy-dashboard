@@ -142,11 +142,12 @@ export async function sitemapEntries(id: SitemapId, now = new Date()): Promise<M
     case "pages": {
       const [stamps, archive] = await Promise.all([
         sitemapStamps(now).catch(() => ({})),
-        loadWarningsArchive().catch(() => null),
+        loadWarningsArchive(),
       ]);
+      const warnings = archive.status === "ready" ? archive.archive : null;
       return [
-        ...pageEntries({ ...stamps, warnings: warningStamp(archive) }),
-        ...warningDayEntries(archive),
+        ...pageEntries({ ...stamps, warnings: warningStamp(warnings) }),
+        ...warningDayEntries(warnings),
       ];
     }
     default: {

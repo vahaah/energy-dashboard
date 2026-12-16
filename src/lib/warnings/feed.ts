@@ -1,5 +1,6 @@
 import { ACTION_LABEL, KIND_LABEL } from "@/lib/warnings/copy";
-import { formatNoticeDate, noticeAction } from "@/lib/warnings/model";
+import { noticeAction } from "@/lib/warnings/model";
+import { windowLabel } from "@/lib/warnings/present";
 import type { WarningNotice, WarningsArchive } from "@/lib/warnings/schema";
 import { SITE_ORIGIN } from "@/lib/site";
 
@@ -15,12 +16,7 @@ function escapeXml(value: string): string {
 function entry(notice: WarningNotice, earlier: readonly WarningNotice[]): string {
   const action = ACTION_LABEL[noticeAction(notice, earlier)];
   const day = notice.period_date ? `${SITE_ORIGIN}/system/warnings/${notice.period_date}` : `${SITE_ORIGIN}/system/warnings`;
-  const window =
-    notice.period_from && notice.period_to && notice.period_date
-      ? `${notice.period_from}–${notice.period_to} on ${formatNoticeDate(notice.period_date)}`
-      : notice.period_date
-        ? formatNoticeDate(notice.period_date)
-        : "period not stated";
+  const window = windowLabel(notice);
   const title = `${action}: ${KIND_LABEL[notice.kind]}, ${window}`;
   const summary = [
     window,

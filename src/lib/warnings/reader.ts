@@ -13,20 +13,31 @@ export function readFixtureArchive(): WarningsArchive {
   return parsed;
 }
 
-/** Blob when the token is set, otherwise the checked-in backfill. A bad blob read keeps the fixture. */
-export async function loadWarningsArchive(): Promise<WarningsArchive> {
+export type WarningsLoad =
+  | { status: "ready"; archive: WarningsArchive }
+  | { status: "unavailable" };
+
+/** Fixture only when Blob is not configured. A missing or failed production read is unavailable. */
+export function warningsLoad(tokenSet: boolean, remote: WarningsArchive | null, failed: boolean): WarningsLoad {
+  if (!tokenSet) {
+    return { status: "ready", archive: readFixtureArchive() };
+  }
+  if (failed || remote == null) {
+    return { status: "unavailable" };
+  }
+  return { status: "ready", archive: remote };
+}
+
+export async function loadWarningsArchive(): Promise<WarningsLoad> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return readFixtureArchive();
+    return warningsLoad(false, null, false);
   }
   try {
-    const remote = await readWarningsBlob(WARNINGS_LATEST_PATH);
-    if (remote && remote.notices.length > 0) {
-      return remote;
-    }
+    return warningsLoad(true, await readWarningsBlob(WARNINGS_LATEST_PATH), false);
   } catch (error) {
     console.warn("[warnings] blob read failed", {
       error: error instanceof Error ? error.name : "Error",
     });
+    return warningsLoad(true, null, true);
   }
-  return readFixtureArchive();
 }

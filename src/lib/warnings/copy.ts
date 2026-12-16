@@ -16,6 +16,8 @@ export const EXPLAINER_STANDFIRST =
   "NESO's routine signal asking generators and suppliers for more spare capacity. It is not a warning that the lights are about to go out.";
 
 export const NO_ACTIVE = "No active grid warnings.";
+export const WARNINGS_UNAVAILABLE =
+  "Not yet available. The warnings archive could not be read. This is not a report that no warning is in force.";
 export const WINTER_OUTLOOK_URL =
   "https://www.neso.energy/news/britains-electricity-supplies-expected-remain-secure-winter";
 export const WINTER_OUTLOOK_DOCUMENT = "https://www.neso.energy/document/388726/download";

@@ -1,5 +1,5 @@
 import { renderPreparedOgCard } from "@/lib/og/response";
-import { buildWarningDayOgCard } from "@/lib/warnings/og";
+import { buildWarningDayOgCard, buildWarningsUnavailableOgCard } from "@/lib/warnings/og";
 import { buildWarningsView } from "@/lib/warnings/present";
 import { loadWarningsArchive } from "@/lib/warnings/reader";
 
@@ -12,6 +12,10 @@ const CACHE = "public, s-maxage=900, stale-while-revalidate=86400";
 
 export default async function WarningDayOpenGraphImage({ params }: { params: Promise<{ date: string }> }) {
   const { date } = await params;
-  const archive = await loadWarningsArchive();
-  return renderPreparedOgCard(buildWarningDayOgCard(buildWarningsView(archive), date), CACHE);
+  const loaded = await loadWarningsArchive();
+  const card =
+    loaded.status === "ready"
+      ? buildWarningDayOgCard(buildWarningsView(loaded.archive), date)
+      : buildWarningsUnavailableOgCard();
+  return renderPreparedOgCard(card, CACHE);
 }

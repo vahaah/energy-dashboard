@@ -7,12 +7,10 @@ import { pageJsonLd } from "@/lib/jsonld";
 import { formatLondonDayMonthYear, getLondonDate } from "@/lib/london-time";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { SITE_ORIGIN } from "@/lib/site";
-import { warningsAttribution } from "@/lib/warnings/copy";
-import { formatMw, noticesOnDate } from "@/lib/warnings/model";
+import { ACTION_LABEL, KIND_LABEL, WARNINGS_UNAVAILABLE, warningsAttribution } from "@/lib/warnings/copy";
+import { formatMw, noticeAction, noticesOnDate } from "@/lib/warnings/model";
 import { buildWarningsView, windowLabel } from "@/lib/warnings/present";
 import { readFixtureArchive, loadWarningsArchive } from "@/lib/warnings/reader";
-import { ACTION_LABEL, KIND_LABEL } from "@/lib/warnings/copy";
-import { noticeAction } from "@/lib/warnings/model";
 
 export const dynamic = "force-static";
 export const dynamicParams = true;
@@ -51,15 +49,33 @@ export default async function WarningDayPage({ params }: { params: Promise<{ dat
     notFound();
   }
   const now = new Date();
-  const archive = await loadWarningsArchive();
+  const loaded = await loadWarningsArchive();
+  const attribution = warningsAttribution(now.getUTCFullYear());
+  const label = formatLondonDayMonthYear(date);
+  const title = `Grid warnings on ${label}`;
+  if (loaded.status !== "ready") {
+    return (
+      <SeoPage
+        section="Warnings"
+        title={title}
+        breadcrumb={[{ label: "System" }, { label: "Warnings", href: "/system/warnings" }, { label }]}
+        cite={<p>Notices whose period covers {label}. Times are the London times printed on the notice.</p>}
+        citation={`Grid, "${title}", grid.vahaah.com/system/warnings/${date}, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${attribution}`}
+        share={{ url: `${SITE_ORIGIN}/system/warnings/${date}`, title: `${title} | Grid` }}
+        updated={<p className="text-label-13 text-gray-900">{WARNINGS_UNAVAILABLE}</p>}
+      >
+        <p className="max-w-3xl text-copy-16 text-pretty text-gray-1000" data-warnings-status="unavailable">
+          {WARNINGS_UNAVAILABLE}
+        </p>
+      </SeoPage>
+    );
+  }
+  const archive = loaded.archive;
   const rows = noticesOnDate(archive.notices, date);
   if (rows.length === 0) {
     notFound();
   }
   const view = buildWarningsView(archive, now);
-  const label = formatLondonDayMonthYear(date);
-  const title = `Grid warnings on ${label}`;
-  const attribution = warningsAttribution(now.getUTCFullYear());
   return (
     <SeoPage
       section="Warnings"

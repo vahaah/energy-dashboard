@@ -31,15 +31,32 @@ export type WarningsView = {
   updatedIso: string;
 };
 
+function londonDay(iso: string | null): string | null {
+  if (!iso) {
+    return null;
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return getLondonDate(date);
+}
+
 export function windowLabel(notice: WarningNotice): string {
-  if (notice.period_from && notice.period_to && notice.period_date) {
-    return `${notice.period_from}–${notice.period_to} on ${formatNoticeDate(notice.period_date)}`;
+  const startDay = londonDay(notice.period_start);
+  const endDay = londonDay(notice.period_end);
+  if (notice.period_from && notice.period_to && startDay && endDay && startDay !== endDay) {
+    return `${notice.period_from} on ${formatNoticeDate(startDay)} – ${notice.period_to} on ${formatNoticeDate(endDay)}`;
   }
-  if (notice.period_from && notice.period_date) {
-    return `from ${notice.period_from} on ${formatNoticeDate(notice.period_date)}`;
+  const day = startDay ?? notice.period_date;
+  if (notice.period_from && notice.period_to && day) {
+    return `${notice.period_from}–${notice.period_to} on ${formatNoticeDate(day)}`;
   }
-  if (notice.period_date) {
-    return formatNoticeDate(notice.period_date);
+  if (notice.period_from && day) {
+    return `from ${notice.period_from} on ${formatNoticeDate(day)}`;
+  }
+  if (day) {
+    return formatNoticeDate(day);
   }
   return "Period not stated";
 }

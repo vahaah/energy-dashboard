@@ -11,6 +11,7 @@ import {
   WARNINGS_H1,
   WARNINGS_STANDFIRST,
   WARNINGS_TITLE,
+  WARNINGS_UNAVAILABLE,
   warningsAttribution,
 } from "@/lib/warnings/copy";
 import { buildWarningsView } from "@/lib/warnings/present";
@@ -40,9 +41,28 @@ export const metadata: Metadata = {
 
 export default async function WarningsPage() {
   const now = new Date();
-  const archive = await loadWarningsArchive();
-  const view = buildWarningsView(archive, now);
+  const loaded = await loadWarningsArchive();
   const attribution = warningsAttribution(now.getUTCFullYear());
+  if (loaded.status !== "ready") {
+    return (
+      <SeoPage
+        section="Warnings"
+        title={WARNINGS_H1}
+        breadcrumb={[{ label: "System" }, { label: "Warnings" }]}
+        cite={<p>{WARNINGS_STANDFIRST}</p>}
+        citation={`Grid, "GB grid warnings and margin notices", grid.vahaah.com/system/warnings, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${attribution}`}
+        share={{ url: `${SITE_ORIGIN}/system/warnings`, title: WARNINGS_TITLE }}
+        updated={<p className="text-label-13 text-gray-900">{WARNINGS_UNAVAILABLE}</p>}
+      >
+        <p className="max-w-3xl text-copy-16 text-pretty text-gray-1000" data-warnings-status="unavailable">
+          {WARNINGS_UNAVAILABLE}
+        </p>
+        <p className="text-copy-14 text-gray-900">{attribution}</p>
+      </SeoPage>
+    );
+  }
+  const archive = loaded.archive;
+  const view = buildWarningsView(archive, now);
   return (
     <SeoPage
       section="Warnings"
