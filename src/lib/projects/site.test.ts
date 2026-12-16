@@ -170,6 +170,35 @@ describe("TEC battery matching", () => {
     expect(matches.find((match) => match.tecProjectId === "epj_0000000000000001")?.method).toBe("unique_name");
     expect(matches.find((match) => match.tecProjectId === "epj_0000000000000007")?.method).toBe("unique_prefix");
   });
+
+  it("leaves a prefix unresolved when two TEC names fit one REPD record", () => {
+    const repd = project({
+      project_id: "epj_00000000000000aa",
+      name: "Meadowbrook Road Minety Battery",
+      power_mw: 50,
+      members: [{ source_id: "desnz-repd", external_ref: "200" }],
+    });
+    const meadowbrook = project({
+      project_id: "epj_00000000000000a1",
+      name: "Meadowbrook BESS",
+      region: null,
+      country: null,
+      power_mw: null,
+      connection_capacity_mw: 50,
+      members: [{ source_id: "neso-open-data", external_ref: "T1" }],
+    });
+    const meadowbrookRoad = project({
+      project_id: "epj_00000000000000a2",
+      name: "Meadowbrook Road BESS",
+      region: null,
+      country: null,
+      power_mw: null,
+      connection_capacity_mw: 50,
+      members: [{ source_id: "neso-open-data", external_ref: "T2" }],
+    });
+    expect(matchPipelineBatteries([meadowbrook, meadowbrookRoad, repd])).toEqual([]);
+    expect(matchPipelineBatteries([meadowbrookRoad, meadowbrook, repd])).toEqual([]);
+  });
 });
 
 describe("project detail", () => {

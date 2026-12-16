@@ -121,6 +121,16 @@ function wordPrefix(shorter: string, longer: string): boolean {
   return longer.startsWith(`${shorter} `);
 }
 
+function prefixEligible(tec: Indexed, repd: Indexed): boolean {
+  const prefixed = wordPrefix(tec.core, repd.core) || wordPrefix(repd.core, tec.core);
+  if (!prefixed || !capacityClose(tec.mw, repd.mw)) {
+    return false;
+  }
+  const shorter = tec.core.length <= repd.core.length ? tec.core : repd.core;
+  const longer = shorter === tec.core ? repd.core : tec.core;
+  return !extraTokens(shorter, longer).some((token) => DIRECTION.has(token));
+}
+
 type Indexed = {
   project: EnergyProject;
   core: string;
@@ -149,7 +159,8 @@ function uniqueCores(rows: readonly Indexed[]): Map<string, Indexed> {
  * Link a TEC-only pipeline battery to one unmerged REPD battery.
  * Exact unique cores of at least 10 characters match when published capacities
  * agree, or when one side has no capacity. A prefix match needs both capacities,
- * within 0.5 MW or 1%. Anything ambiguous is left unmatched.
+ * within 0.5 MW or 1%, and exactly one TEC candidate for that REPD record.
+ * Anything ambiguous is left unmatched.
  */
 export function matchPipelineBatteries(projects: readonly EnergyProject[]): BatteryMatch[] {
   const tecRows: Indexed[] = [];
@@ -193,36 +204,35 @@ export function matchPipelineBatteries(projects: readonly EnergyProject[]): Batt
   }
 
   const repdList = [...repdUnique.values()].filter((row) => row.ref && !usedRepd.has(row.ref));
+  const prefixPairs: { tec: Indexed; repd: Indexed }[] = [];
   for (const tec of tecUnique.values()) {
     if (usedTec.has(tec.project.project_id)) {
       continue;
     }
-    const hits = repdList.filter((repd) => {
-      if (!repd.ref || usedRepd.has(repd.ref)) {
-        return false;
+    for (const repd of repdList) {
+      if (!repd.ref || !prefixEligible(tec, repd)) {
+        continue;
       }
-      const prefixed = wordPrefix(tec.core, repd.core) || wordPrefix(repd.core, tec.core);
-      if (!prefixed || !capacityClose(tec.mw, repd.mw)) {
-        return false;
-      }
-      const shorter = tec.core.length <= repd.core.length ? tec.core : repd.core;
-      const longer = shorter === tec.core ? repd.core : tec.core;
-      return !extraTokens(shorter, longer).some((token) => DIRECTION.has(token));
-    });
-    const hit = hits.length === 1 ? hits[0] : null;
-    if (!hit?.ref) {
+      prefixPairs.push({ tec, repd });
+    }
+  }
+  const tecCount = new Map<string, number>();
+  const repdCount = new Map<string, number>();
+  for (const pair of prefixPairs) {
+    const tecId = pair.tec.project.project_id;
+    const ref = pair.repd.ref ?? "";
+    tecCount.set(tecId, (tecCount.get(tecId) ?? 0) + 1);
+    repdCount.set(ref, (repdCount.get(ref) ?? 0) + 1);
+  }
+  for (const pair of prefixPairs) {
+    const ref = pair.repd.ref;
+    if (!ref || tecCount.get(pair.tec.project.project_id) !== 1 || repdCount.get(ref) !== 1) {
       continue;
     }
-    const claimed = matches.some((match) => match.repdRef === hit.ref) || usedRepd.has(hit.ref);
-    if (claimed) {
-      continue;
-    }
-    usedTec.add(tec.project.project_id);
-    usedRepd.add(hit.ref);
     matches.push({
-      tecProjectId: tec.project.project_id,
-      repdProjectId: hit.project.project_id,
-      repdRef: hit.ref,
+      tecProjectId: pair.tec.project.project_id,
+      repdProjectId: pair.repd.project.project_id,
+      repdRef: ref,
       method: "unique_prefix",
     });
   }
