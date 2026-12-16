@@ -40,7 +40,10 @@ export default async function DirectoryIdentifiersPage() {
     <SeoPage
       section="Directory"
       title={IDENTIFIERS_H1}
-      breadcrumb={[{ href: "/directory", label: "Directory" }, { label: "Codes" }]}
+      breadcrumb={[
+        { href: "/directory", label: "Directory" },
+        { href: "/directory/identifiers", label: "Codes" },
+      ]}
       schema={pageJsonLd({
         name: IDENTIFIERS_TITLE,
         description: IDENTIFIERS_DESCRIPTION,

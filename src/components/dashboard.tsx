@@ -22,6 +22,7 @@ import {
 import Link from "next/link";
 import { NI_PATH } from "@/lib/eirgrid/copy";
 import { SiteLegalNav } from "@/components/site-legal-nav";
+import { SiteContinue } from "@/components/site-continue";
 import { SitePublicNav } from "@/components/site-public-nav";
 import {
   formatGridFetchedAt,
@@ -728,6 +729,7 @@ export function Dashboard({
             </a>
             .
           </p>
+          <SiteContinue path="/" />
           <SitePublicNav className="mt-4" />
           <SiteLegalNav className="mt-4" />
         </footer>

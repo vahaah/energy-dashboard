@@ -37,8 +37,7 @@ export default async function ApiDocsPage() {
         citation={`Grid, "Grid API: public energy data in JSON", grid.vahaah.com/api, accessed ${today}.`}
         header={
           <section>
-            <p className="text-label-12 text-gray-900">API</p>
-            <h1 className="mt-2 break-words text-heading-32 text-gray-1000">{API_DOCS_H1}</h1>
+            <h1 className="break-words text-heading-32 text-gray-1000">{API_DOCS_H1}</h1>
             <p className="mt-3 max-w-3xl break-words text-copy-16 text-gray-900">{API_DOCS_INTRO}</p>
           </section>
         }

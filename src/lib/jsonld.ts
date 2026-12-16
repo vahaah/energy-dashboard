@@ -22,6 +22,7 @@ import {
 } from "@/lib/attribution";
 import { COMMODITY_LABELS } from "@/lib/colors";
 import { utcIsoFromTimestamp } from "@/lib/london-time";
+import { breadcrumbWithSection, type BreadcrumbItem } from "@/lib/site-nav";
 import {
   API_DOCS_DESCRIPTION,
   API_DOCS_TITLE,
@@ -103,7 +104,9 @@ export function recordsJsonLd(input: {
       datasetOrganisation(),
       recordsDatasetNode(),
       recordsItemListNode(input.records),
-      breadcrumbNode({ name: "Records", item: `${SITE_ORIGIN}/records` }),
+      breadcrumbNode(
+        ...decoratedCrumbs(`${SITE_ORIGIN}/records`, [{ name: "Records", item: `${SITE_ORIGIN}/records` }]),
+      ),
       faqPageNode(input.faqs, `${SITE_ORIGIN}/records#faq`),
     ],
   };
@@ -355,6 +358,26 @@ function recordsDatasetNode(): JsonLdNode {
   };
 }
 
+function decoratedCrumbs(
+  url: string,
+  crumbs: Array<{ name: string; item?: string }>,
+): Array<{ name: string; item?: string }> {
+  let pathname = "/";
+  try {
+    pathname = new URL(url).pathname;
+  } catch {
+    return crumbs;
+  }
+  const items: BreadcrumbItem[] = crumbs.map((crumb) => ({
+    label: crumb.name,
+    href: crumb.item ? new URL(crumb.item, url).pathname : undefined,
+  }));
+  return breadcrumbWithSection(pathname, items).map((item) => ({
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, SITE_ORIGIN).href } : {}),
+  }));
+}
+
 export function breadcrumbNode(...crumbs: Array<{ name: string; item?: string }>): JsonLdNode {
   return {
     "@type": "BreadcrumbList",
@@ -395,7 +418,7 @@ export function pageJsonLd(input: {
   dateModified?: string;
   mainEntityId?: string;
 }): { "@context": "https://schema.org"; "@graph": JsonLdNode[] } {
-  const breadcrumb = breadcrumbNode(...input.breadcrumbs);
+  const breadcrumb = breadcrumbNode(...decoratedCrumbs(input.url, input.breadcrumbs));
   const breadcrumbId = `${input.url}#breadcrumb`;
   breadcrumb["@id"] = breadcrumbId;
   const graph: JsonLdNode[] = [

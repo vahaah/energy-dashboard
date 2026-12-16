@@ -7,7 +7,7 @@ export function NextClick({
 }) {
   return (
     <nav aria-label="Related pages" className="border-t border-gray-alpha-400 pt-6">
-      <h2 className="text-heading-16 text-gray-1000">Next</h2>
+      <h2 className="text-heading-16 text-gray-1000">Related</h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-3">
         {links.map((link) => (
           <li key={link.href}>

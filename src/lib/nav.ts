@@ -9,8 +9,9 @@ export type SystemNavItem = {
 };
 
 /**
- * System dropdown. An item renders only when its href is in SHIPPED_PAGE_ROUTES.
- * Later pages add one object to this array.
+ * System routes. The header sections in `site-nav.ts` place each shipped href.
+ * An item added here and not placed in a section appears under Electricity and gas,
+ * and only when its page is in SHIPPED_PAGE_ROUTES.
  */
 export const SYSTEM_NAV_ITEMS: readonly SystemNavItem[] = [
   { id: "generation", label: "Generation", href: "/system/generation" },

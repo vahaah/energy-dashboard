@@ -54,8 +54,7 @@ export default function PipelinePage() {
       citation={`Grid, "What's in GB's pipeline of new energy projects?", grid.vahaah.com/pipeline, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${PIPELINE_CREDIT}.`}
       header={
         <section>
-          <p className="text-label-12 text-gray-900">Pipeline</p>
-          <h1 className="mt-2 text-heading-32 text-gray-1000">{PIPELINE_H1}</h1>
+          <h1 className="text-heading-32 text-gray-1000">{PIPELINE_H1}</h1>
           <p className="mt-3 text-copy-14 text-gray-900">
             <Link href="/projects" className="text-blue-700 underline-offset-2 hover:underline">
               Projects

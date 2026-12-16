@@ -5,9 +5,12 @@ import { LiveMixPrompt } from "@/components/live-mix-prompt";
 import { ShareButton } from "@/components/share-button";
 import { Sparkline } from "@/components/sparkline";
 import { JsonLd } from "@/components/json-ld";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
+import { SiteContinue } from "@/components/site-continue";
 import { SiteLegalNav } from "@/components/site-legal-nav";
 import { SitePageHeader } from "@/components/site-page-header";
 import { SitePublicNav } from "@/components/site-public-nav";
+import { SiteSectionNav } from "@/components/site-section-nav";
 import { CARD_GRID_CLASS, Card, PAGE_STACK_CLASS } from "@/components/ui/card";
 import {
   NESO_HISTORIC_MIX_URL,
@@ -87,19 +90,8 @@ export default async function RecordsPage() {
       <SitePageHeader section="Records" />
 
       <main id="content" className={PAGE_STACK_CLASS}>
-        <nav aria-label="Breadcrumb" className="text-label-13 text-gray-900">
-          <ol className="flex flex-wrap items-center gap-1">
-            <li>
-              <Link href="/" className="text-blue-700 underline-offset-2 hover:underline">
-                Grid
-              </Link>
-            </li>
-            <li aria-hidden="true">›</li>
-            <li>
-              <span aria-current="page">Records</span>
-            </li>
-          </ol>
-        </nav>
+        <SiteBreadcrumb items={[{ label: "Records" }]} />
+        <SiteSectionNav path="/records" />
 
         <section>
           <p className="text-label-13 text-gray-900">Great Britain</p>
@@ -280,7 +272,8 @@ export default async function RecordsPage() {
               Back to Grid
             </Link>
           </p>
-          <SitePublicNav className="mt-4" />
+          <SiteContinue path="/records" />
+          <SitePublicNav pathname="/records" className="mt-4" />
           <SiteLegalNav className="mt-4" />
           <p className="mt-4">
             Made by{" "}

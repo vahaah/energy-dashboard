@@ -9,7 +9,9 @@ test("homepage does not request maplibre or pmtiles", async ({ page }) => {
   page.on("request", (request) => urls.push(request.url()));
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/", { waitUntil: "networkidle" });
-  const mapLink = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Map" });
+  const system = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "System" });
+  await system.click();
+  const mapLink = page.getByRole("menu", { name: "Electricity and gas" }).getByRole("menuitem", { name: "Map" });
   await expect(mapLink).toBeVisible();
   await mapLink.hover();
   await expect.poll(() => urls.some((url) => /\/map\?_rsc=/.test(url)), { timeout: 10_000 }).toBe(true);

@@ -118,6 +118,10 @@ describe("JSON-LD", () => {
 
     const cap = priceCapJsonLd({ faqs: [{ question: "Q", answer: "A" }] })["@graph"];
     expect(JSON.stringify(cap)).toContain("/explained/price-cap");
+    const capCrumbs = cap.find((node) => node["@type"] === "BreadcrumbList") as {
+      itemListElement: Array<{ name: string }>;
+    };
+    expect(capCrumbs.itemListElement.map((item) => item.name)).toEqual(["Grid", "Prices and bills", "Price cap"]);
 
     const api = apiDocsJsonLd(null)["@graph"];
     const dataset = api.find((node) => node["@type"] === "Dataset") as {

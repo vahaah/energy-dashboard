@@ -73,6 +73,15 @@ export default function ReliabilityPage() {
         embedUrl: `${SITE_ORIGIN}${RELIABILITY_EMBED_PATH}`,
       }}
       updated={<p className="text-label-13 text-gray-900">Last reviewed {formatLondonDayMonthYear(REVIEWED)}.</p>}
+      related={
+        <NextClick
+          links={[
+            { href: "/power-cuts", label: "Power cuts now", detail: "Incidents reported by network operators." },
+            { href: "/tools", label: "Tools", detail: "Official outage and network services." },
+            { href: "/data-health", label: "Data health", detail: "When each source last published." },
+          ]}
+        />
+      }
       schema={pageJsonLd({
         name: RELIABILITY_TITLE,
         description: RELIABILITY_DESCRIPTION,
@@ -142,13 +151,6 @@ export default function ReliabilityPage() {
         <p>Not yet available.</p>
       )}
       <FaqList items={FAQS} />
-      <NextClick
-        links={[
-          { href: "/power-cuts", label: "Power cuts now", detail: "Incidents reported by network operators." },
-          { href: "/tools", label: "Tools", detail: "Official outage and network services." },
-          { href: "/data-health", label: "Data health", detail: "When each source last published." },
-        ]}
-      />
     </SeoPage>
   );
 }

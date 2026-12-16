@@ -7,7 +7,7 @@ import { projectSlug } from "@/lib/projects/href";
 import { displayStageLabel } from "@/lib/projects/status";
 import { technologyLabel } from "@/lib/projects/technology";
 import { containsLiveWord } from "@/lib/assets/labels";
-import { SHIPPED_PAGE_ROUTES } from "@/lib/site-nav";
+import { SHIPPED_PAGE_ROUTES, SITE_NAV_LINKS, visibleNavHrefs } from "@/lib/site-nav";
 import {
   decodeProjectIndex,
   encodeProjectIndex,
@@ -71,6 +71,11 @@ describe("header search", () => {
     for (const task of SEARCH_TASKS) {
       expect(SHIPPED_PAGE_ROUTES).toContain(task.href);
     }
+    for (const href of visibleNavHrefs()) {
+      const label = SITE_NAV_LINKS.find((link) => link.href === href)?.label ?? "";
+      expect(searchTasks(label).map((task) => task.href)).toContain(href);
+    }
+    expect(searchTasks("constraints").map((task) => task.href)).toEqual(["/system/constraints"]);
   });
 
   it("round-trips a compact row and retries a failed fetch", async () => {

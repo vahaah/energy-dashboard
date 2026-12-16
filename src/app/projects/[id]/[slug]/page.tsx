@@ -109,8 +109,7 @@ export default async function ProjectSlugPage({ params }: { params: Promise<{ id
       citation={citation}
       header={
         <section>
-          <p className="text-label-12 text-gray-900">{PROJECTS_EYEBROW}</p>
-          <h1 className="mt-2 break-words text-heading-32 text-gray-1000">{projectProfileH1(project.name)}</h1>
+          <h1 className="break-words text-heading-32 text-gray-1000">{projectProfileH1(project.name)}</h1>
           <p className="mt-3 max-w-3xl text-copy-16 text-gray-900">{PROJECT_PROFILE_STANDFIRST}</p>
           <p className="mt-2 max-w-3xl text-copy-16 text-gray-900">{PROJECT_PROFILE_SOURCE}</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">

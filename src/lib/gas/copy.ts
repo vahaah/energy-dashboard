@@ -9,7 +9,7 @@ export const GAS_SYSTEM_H1 = "Where is Britain's gas coming from, and where is i
 export const GAS_SYSTEM_STANDFIRST =
   "Supply into and demand from the National Transmission System, by gas day. Updated hourly.";
 
-export const GAS_EYEBROW = "Gas · National Transmission System";
+export const GAS_EYEBROW = "National Transmission System";
 
 export const GAS_SCOPE = "National Transmission System";
 

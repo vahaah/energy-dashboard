@@ -17,7 +17,7 @@ import { INDEXNOW_PHASE_1A_PATHS } from "@/lib/indexnow";
 import { DNO_LICENCE_URL } from "@/lib/map/constants";
 import { CONSTRAINT_METRICS, EIRGRID_METRICS, staleGrace } from "@/lib/metrics";
 import { SITEMAP_PATHS } from "@/lib/sitemap-routes";
-import { visibleHeaderNav } from "@/lib/site-nav";
+import { visibleHeaderNav, visibleNavHrefs } from "@/lib/site-nav";
 
 function read(path: string): string {
   return readFileSync(resolve(process.cwd(), path), "utf8");
@@ -52,18 +52,21 @@ describe("phase 1B release gate", () => {
       return;
     }
     expect(system.items.map((item) => item.href)).toEqual([
-      "/system/constraints",
-      "/system/warnings",
+      "/today",
+      "/gas",
+      "/map",
       "/system/balancing",
-      "/power-cuts",
       "/system/storage",
-      "/system/whole-energy",
-      "/projects",
-      "/pipeline",
+      "/system/constraints",
       "/electricity/northern-ireland",
     ]);
     for (const hidden of ["/system/generation", "/system/demand", "/system/carbon", "/system/transfers"]) {
       expect(system.items.some((item) => item.href === hidden)).toBe(false);
+      expect(visibleNavHrefs()).not.toContain(hidden);
+    }
+    for (const moved of ["/system/warnings", "/power-cuts", "/system/whole-energy", "/projects", "/pipeline"]) {
+      expect(visibleNavHrefs()).toContain(moved);
+      expect(system.items.some((item) => item.href === moved)).toBe(false);
     }
   });
 

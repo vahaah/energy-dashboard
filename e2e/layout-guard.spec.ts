@@ -587,12 +587,17 @@ for (const theme of THEMES) {
             `document.scrollingElement.scrollWidth ${scrollWidth}px at ${viewport.width}px`,
           ).toBeLessThanOrEqual(viewport.width);
         }
-        if (viewport.width === 375) {
+        if (viewport.width < 800) {
+          await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+          await expect(page.getByRole("navigation", { name: "Primary" })).toBeHidden();
+        } else {
+          await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
           const nav = page.getByRole("navigation", { name: "Primary" });
           const box = await nav.boundingBox();
           expect(box, "primary nav").not.toBeNull();
           if (box) {
             expect(box.height, "primary nav wraps onto a second line").toBeLessThanOrEqual(52);
+            expect(box.x + box.width, "primary nav overflows the viewport").toBeLessThanOrEqual(viewport.width);
           }
         }
       });

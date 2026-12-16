@@ -50,8 +50,7 @@ export default function ProjectsPage() {
       citation={`Grid, "Energy projects in Britain", grid.vahaah.com${PROJECTS_PATH}, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${PROJECTS_ATTRIBUTION}`}
       header={
         <section>
-          <p className="text-label-12 text-gray-900">{PROJECTS_EYEBROW}</p>
-          <h1 className="mt-2 text-heading-32 text-gray-1000">{PROJECTS_H1}</h1>
+          <h1 className="text-heading-32 text-gray-1000">{PROJECTS_H1}</h1>
           <p className="mt-3 max-w-3xl text-copy-16 text-gray-900">{PROJECTS_STANDFIRST}</p>
           <p className="mt-3 text-copy-14 text-gray-900">
             <Link href="/pipeline" className="text-blue-700 underline-offset-2 hover:underline">

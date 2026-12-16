@@ -115,6 +115,7 @@ export default async function WarningsPage() {
       cite={<p>{WARNINGS_STANDFIRST}</p>}
       citation={`Grid, "GB grid warnings and margin notices", grid.vahaah.com/system/warnings, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${attribution}`}
       share={{ url: `${SITE_ORIGIN}/system/warnings`, title: WARNINGS_TITLE }}
+      showContinue={false}
       updated={
         <p className="text-label-13 text-gray-900">
           Last updated <time dateTime={view.updatedIso}>{view.updated}</time>

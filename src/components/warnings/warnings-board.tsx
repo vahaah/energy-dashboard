@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteContinue } from "@/components/site-continue";
 import { Card, CARD_GRID_CLASS } from "@/components/ui/card";
 import { NEXT_LINKS } from "@/lib/warnings/copy";
 import { formatMw, formatNoticeDate, monthCells } from "@/lib/warnings/model";
@@ -208,8 +209,9 @@ export function WarningsBoard({ view }: { view: WarningsView }) {
         </ul>
       </Card>
 
+      <SiteContinue path="/system/warnings" />
       <nav aria-label="Related">
-        <h2 className="text-heading-16 text-gray-1000">Next</h2>
+        <h2 className="text-heading-16 text-gray-1000">Related</h2>
         <ul className="mt-3 flex flex-col gap-2 text-copy-16">
           {NEXT_LINKS.map((link) => (
             <li key={link.href}>

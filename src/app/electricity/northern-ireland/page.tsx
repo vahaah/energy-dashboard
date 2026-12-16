@@ -49,8 +49,7 @@ export default async function NorthernIrelandPage() {
       citation={`Grid, "Northern Ireland electricity (outside GB)", grid.vahaah.com${NI_PATH}, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${EIRGRID_GROUP_ATTRIBUTION}`}
       header={
         <section>
-          <p className="text-label-12 text-gray-900">Outside GB</p>
-          <h1 className="mt-2 text-heading-32 text-gray-1000">{NI_H1}</h1>
+          <h1 className="text-heading-32 text-gray-1000">{NI_H1}</h1>
           <p className="mt-3 max-w-3xl break-words text-copy-16 text-gray-900">{NI_SCOPE_BANNER}</p>
           <p className="mt-3 max-w-3xl break-words text-copy-16 text-gray-1000">{status}</p>
         </section>

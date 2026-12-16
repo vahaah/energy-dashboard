@@ -3,12 +3,11 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 describe("dashboard header controls", () => {
-  it("keeps a 44px mobile tap target and a 32px desktop control", () => {
+  it("keeps a 44px tap target on the date and share controls", () => {
     const source = readFileSync(resolve(import.meta.dirname, "./site-header.tsx"), "utf8");
 
-    expect(source).toContain("h-8");
     expect(source).toContain("min-h-11");
-    expect(source).toContain("sm:min-h-8");
+    expect(source).not.toContain("sm:min-h-8");
     expect(source).not.toContain("Refresh");
   });
 

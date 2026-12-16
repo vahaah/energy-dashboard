@@ -75,6 +75,15 @@ export default function PriceCapHistoryPage() {
         embedUrl: `${SITE_ORIGIN}${PRICE_CAP_HISTORY_EMBED_PATH}`,
       }}
       updated={<p className="text-label-13 text-gray-900">Last reviewed {priceCapHistoryReviewedLabel()}.</p>}
+      related={
+        <NextClick
+          links={[
+            { href: "/explained/price-cap", label: "January 2027 price cap", detail: "The current announced cap and what sets it." },
+            { href: "/prices/gas", label: "GB gas price", detail: "The wholesale gas price behind the cap." },
+            { href: "/tools", label: "Tools", detail: "Official services for a household bill." },
+          ]}
+        />
+      }
       schema={pageJsonLd({
         name: PRICE_CAP_HISTORY_TITLE,
         description: PRICE_CAP_HISTORY_DESCRIPTION,
@@ -171,13 +180,6 @@ export default function PriceCapHistoryPage() {
         </a>
       </p>
       <FaqList items={FAQS} />
-      <NextClick
-        links={[
-          { href: "/explained/price-cap", label: "January 2027 price cap", detail: "The current announced cap and what sets it." },
-          { href: "/prices/gas", label: "GB gas price", detail: "The wholesale gas price behind the cap." },
-          { href: "/tools", label: "Tools", detail: "Official services for a household bill." },
-        ]}
-      />
     </SeoPage>
   );
 }
