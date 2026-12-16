@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PriceCapHistoryCharts } from "@/components/price-cap/history-chart";
+import { PriceCapHistoryCharts } from "@/components/charts/price-cap-history-chart";
 import { NextClick } from "@/components/next-click";
 import { SeoPage } from "@/components/seo-page";
 import { FaqList } from "@/components/ui/faq-list";

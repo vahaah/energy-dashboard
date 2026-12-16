@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PriceCapHistoryCharts } from "@/components/price-cap/history-chart";
+import { PriceCapHistoryCharts } from "@/components/charts/price-cap-history-chart";
 import { OGL_V3_ATTRIBUTION, OGL_V3_LICENCE_URL } from "@/lib/attribution";
 import {
   historyBillBars,

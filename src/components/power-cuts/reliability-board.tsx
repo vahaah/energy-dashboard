@@ -3,13 +3,13 @@
 import { useState } from "react";
 import type { OfgemCiCml } from "@/lib/power-cuts/ofgem";
 import { reliabilityRank, type ReliabilityDirection, type ReliabilitySort } from "@/lib/power-cuts/reliability";
+import { ReliabilityChart } from "@/components/charts/reliability-chart";
 import { TableScroll } from "@/components/ui/table-scroll";
 
 export function ReliabilityBoard({ data, embedded = false }: { data: OfgemCiCml; embedded?: boolean }) {
   const [sort, setSort] = useState<ReliabilitySort>("ci");
   const [direction, setDirection] = useState<ReliabilityDirection>("asc");
   const rows = reliabilityRank(data, sort, direction);
-  const maxCi = Math.max(...data.rows.map((row) => Math.max(row.ci, row.ci_target)));
 
   function toggle(next: ReliabilitySort) {
     if (next === sort) {
@@ -29,23 +29,7 @@ export function ReliabilityBoard({ data, embedded = false }: { data: OfgemCiCml;
         <p className="mt-1 max-w-3xl text-copy-14 text-gray-900">
           Interruptions per 100 customers. Lower is fewer power cuts. The order matches the table.
         </p>
-        <svg viewBox={`0 0 640 ${rows.length * 28 + 8}`} role="img" aria-label="Customer interruptions by network" className="mt-3 h-auto w-full">
-          {rows.map((row, index) => {
-            const width = maxCi <= 0 ? 0 : (row.ci / maxCi) * 420;
-            const y = index * 28 + 4;
-            return (
-              <g key={row.label}>
-                <text x="0" y={y + 14} className="fill-gray-1000 text-[12px]">
-                  {row.name}
-                </text>
-                <rect x="210" y={y} width={width} height="16" className="fill-chart-gas" rx="2" />
-                <text x={214 + width} y={y + 13} className="fill-gray-900 text-[12px]">
-                  {row.ci.toFixed(2)}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+        <ReliabilityChart rows={rows} year={data.year} />
       </figure>
       {embedded ? null : (
         <TableScroll>
