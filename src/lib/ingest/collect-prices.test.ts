@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildEiaSeriesUrl,
   dedupePriceRows,
@@ -8,9 +8,11 @@ import {
   EIA_BACKFILL_LOOKBACK_DAYS,
   EIA_COMMODITIES,
   EIA_CRON_LOOKBACK_DAYS,
+  EIA_FETCH_TIMEOUT_MS,
   eiaApiKeyFromEnv,
   eiaCronLookbackDays,
   eiaCronWindow,
+  fetchEiaRange,
   isEiaBackfillCronSlot,
   isOilPriceTtfCronSlot,
   isRequiredPriceCronSource,
@@ -235,5 +237,44 @@ describe("commodity price ingest helpers", () => {
     expect(cron).not.toContain("rejectStoredPriceRows");
     expect(route).not.toContain("rejectStoredPriceRows");
     expect(route).not.toContain("selectCronWorldBankRows");
+  });
+});
+
+describe("EIA fetch", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("uses a 25s deadline and retries a timed-out series", async () => {
+    expect(EIA_FETCH_TIMEOUT_MS).toBe(25_000);
+    const attempts = new Map<string, number>();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const series = new URL(String(url)).pathname.split("/").pop() ?? "";
+        const seen = (attempts.get(series) ?? 0) + 1;
+        attempts.set(series, seen);
+        if (seen === 1) {
+          throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+        }
+        return new Response(
+          JSON.stringify({ response: { data: [{ period: "2026-12-14", value: 70.5 }] } }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }),
+    );
+
+    const rows = await fetchEiaRange("unit-test-key", "2026-12-01", "2026-12-14");
+
+    expect(rows.map((row) => row.commodity).sort()).toEqual([
+      "brent_crude",
+      "henry_hub_gas",
+      "wti_crude",
+    ]);
+    expect(attempts.size).toBe(3);
+    for (const count of attempts.values()) {
+      expect(count).toBe(2);
+    }
   });
 });
