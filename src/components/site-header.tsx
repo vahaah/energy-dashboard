@@ -37,7 +37,7 @@ export function SiteHeader({
       trailing={
         <>
           {showDate ? (
-            <label className="relative inline-flex h-8 min-h-11 items-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-2 sm:min-h-8">
+            <label className="relative inline-flex min-h-11 items-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-2">
               <CalendarDays className="size-4 text-gray-1000" aria-hidden="true" />
               <span className="text-label-13 text-gray-1000">{formatLondonDayMonthYear(activeDate)}</span>
               <span className="sr-only">Date</span>
@@ -58,7 +58,7 @@ export function SiteHeader({
             onClick={onShare}
             aria-live="polite"
             aria-label={copied ? "Copied" : "Share"}
-            className="inline-flex h-8 min-h-11 items-center justify-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-3 text-label-13 text-gray-1000 sm:min-h-8"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-3 text-label-13 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none"
           >
             {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
             {copied ? "Copied" : "Share"}

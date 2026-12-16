@@ -7,15 +7,16 @@ import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import {
   adjacentTabStop,
-  isNavCurrent,
+  matchingNavHref,
   menuKeyMotion,
   overlayMenuBox,
   visibleHeaderNav,
+  visibleNavHrefs,
   type SiteNavMenuItem,
 } from "@/lib/site-nav";
 
 const LINK_CLASS =
-  "inline-flex min-h-11 items-center whitespace-nowrap rounded-sm text-label-13 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none sm:min-h-8";
+  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm text-label-13 whitespace-nowrap focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none";
 
 const TABBABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -36,31 +37,35 @@ export function SitePrimaryNav({
   pathname,
   idPrefix,
   className = "",
-  compact = false,
 }: {
   pathname: string;
   idPrefix: string;
   className?: string;
-  compact?: boolean;
 }) {
   const items = visibleHeaderNav();
-  const rowClass = compact
-    ? "flex w-max flex-nowrap items-center gap-x-4"
-    : "flex flex-wrap items-center gap-x-4 gap-y-1";
+  const hrefs = visibleNavHrefs();
+  const currentHref = matchingNavHref(pathname, hrefs);
+  const [openState, setOpenState] = useState<{ id: string; path: string } | null>(null);
+  const openId = openState?.path === pathname ? openState.id : null;
+
   return (
-    <nav aria-label="Primary" className={`${rowClass} ${className}`.trim()}>
+    <nav aria-label="Primary" className={`flex flex-nowrap items-center gap-x-3 xl:gap-x-4 ${className}`.trim()}>
       {items.map((item) => {
         switch (item.kind) {
           case "link": {
-            const current = isNavCurrent(item.href, pathname);
+            const current = item.href === currentHref;
             return (
               <Link
                 key={item.id}
                 href={item.href}
                 aria-current={current ? "page" : undefined}
-                className={`${LINK_CLASS} ${current ? "text-gray-1000" : "text-gray-900 hover:text-gray-1000"}`}
+                className={`${LINK_CLASS} ${
+                  current
+                    ? "font-medium text-gray-1000 underline decoration-gray-alpha-400 underline-offset-4"
+                    : "text-gray-900 hover:text-gray-1000"
+                }`}
               >
-                {compact && item.compactLabel ? item.compactLabel : item.label}
+                {item.label}
               </Link>
             );
           }
@@ -69,11 +74,13 @@ export function SitePrimaryNav({
               <SiteNavMenu
                 key={item.id}
                 label={item.label}
-                shownLabel={compact && item.compactLabel ? item.compactLabel : item.label}
+                menuLabel={item.menuLabel}
                 items={item.items}
-                pathname={pathname}
+                currentHref={currentHref}
                 menuId={`${idPrefix}-${item.id}`}
-                overlay={compact}
+                open={openId === item.id}
+                onOpen={() => setOpenState({ id: item.id, path: pathname })}
+                onClose={() => setOpenState((current) => (current?.id === item.id ? null : current))}
               />
             );
           default: {
@@ -89,40 +96,41 @@ export function SitePrimaryNav({
 export function ConnectedSitePrimaryNav({
   idPrefix,
   className = "",
-  compact = false,
 }: {
   idPrefix: string;
   className?: string;
-  compact?: boolean;
 }) {
   const pathname = usePathname() || "/";
-  return <SitePrimaryNav pathname={pathname} idPrefix={idPrefix} className={className} compact={compact} />;
+  return <SitePrimaryNav pathname={pathname} idPrefix={idPrefix} className={className} />;
 }
 
 function SiteNavMenu({
   label,
-  shownLabel,
+  menuLabel,
   items,
-  pathname,
+  currentHref,
   menuId,
-  overlay,
+  open,
+  onOpen,
+  onClose,
 }: {
   label: string;
-  shownLabel: string;
+  menuLabel: string;
   items: SiteNavMenuItem[];
-  pathname: string;
+  currentHref: string | null;
   menuId: string;
-  overlay: boolean;
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
 }) {
   const reactId = useId();
   const id = menuId || reactId;
-  const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
-  const current = items.some((item) => isNavCurrent(item.href, pathname));
+  const current = items.some((item) => item.href === currentHref);
 
   useEffect(() => {
     if (!open) {
@@ -138,15 +146,15 @@ function SiteNavMenu({
     const onPointer = (event: MouseEvent) => {
       const target = event.target as Node;
       if (!rootRef.current?.contains(target) && !menuRef.current?.contains(target)) {
-        setOpen(false);
+        onClose();
       }
     };
     document.addEventListener("mousedown", onPointer);
     return () => document.removeEventListener("mousedown", onPointer);
-  }, [open]);
+  }, [open, onClose]);
 
   useEffect(() => {
-    if (!open || !overlay) {
+    if (!open) {
       return;
     }
     const close = (event: Event) => {
@@ -154,7 +162,7 @@ function SiteNavMenu({
       if (target instanceof Node && menuRef.current?.contains(target)) {
         return;
       }
-      setOpen(false);
+      onClose();
     };
     window.addEventListener("resize", close);
     window.addEventListener("scroll", close, true);
@@ -162,11 +170,11 @@ function SiteNavMenu({
       window.removeEventListener("resize", close);
       window.removeEventListener("scroll", close, true);
     };
-  }, [open, overlay]);
+  }, [open, onClose]);
 
   function bindMenu(node: HTMLDivElement | null) {
     menuRef.current = node;
-    if (!node || !overlay) {
+    if (!node) {
       return;
     }
     const rect = buttonRef.current?.getBoundingClientRect();
@@ -187,10 +195,10 @@ function SiteNavMenu({
   }
 
   function onMenuKeyDown(event: ReactKeyboardEvent, target: "button" | "item") {
-    if (event.key === "Tab" && overlay && open) {
+    if (event.key === "Tab" && open) {
       event.preventDefault();
       const trigger = buttonRef.current;
-      setOpen(false);
+      onClose();
       if (trigger) {
         const next = adjacentTabStop(headerTabStops(trigger), trigger, event.shiftKey);
         (next ?? trigger).focus();
@@ -207,10 +215,10 @@ function SiteNavMenu({
     switch (motion.type) {
       case "open":
         setIndex(motion.index);
-        setOpen(true);
+        onOpen();
         break;
       case "close":
-        setOpen(false);
+        onClose();
         if (motion.restore) {
           buttonRef.current?.focus();
         }
@@ -236,25 +244,28 @@ function SiteNavMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={id}
-        aria-current={current ? "page" : undefined}
-        className={`${LINK_CLASS} gap-1 ${current ? "text-gray-1000" : "text-gray-900 hover:text-gray-1000"}`}
-        onClick={() => setOpen((value) => !value)}
+        aria-current={current ? "true" : undefined}
+        className={`${LINK_CLASS} ${
+          current
+            ? "font-medium text-gray-1000 underline decoration-gray-alpha-400 underline-offset-4"
+            : "text-gray-900 hover:text-gray-1000"
+        }`}
+        onClick={() => (open ? onClose() : onOpen())}
         onKeyDown={(event) => onMenuKeyDown(event, "button")}
       >
-        {shownLabel}
+        {label}
         <ChevronDown className={`size-3.5 ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
       {open ? (
         <NavMenuPanel
           id={id}
-          label={label}
+          label={menuLabel}
           items={items}
-          pathname={pathname}
+          currentHref={currentHref}
           index={index}
-          overlay={overlay}
           menuRef={bindMenu}
           itemRefs={itemRefs}
-          onClose={() => setOpen(false)}
+          onClose={onClose}
           onKeyDown={onMenuKeyDown}
         />
       ) : null}
@@ -266,9 +277,8 @@ function NavMenuPanel({
   id,
   label,
   items,
-  pathname,
+  currentHref,
   index,
-  overlay,
   menuRef,
   itemRefs,
   onClose,
@@ -277,9 +287,8 @@ function NavMenuPanel({
   id: string;
   label: string;
   items: SiteNavMenuItem[];
-  pathname: string;
+  currentHref: string | null;
   index: number;
-  overlay: boolean;
   menuRef: (node: HTMLDivElement | null) => void;
   itemRefs: { current: Array<HTMLAnchorElement | null> };
   onClose: () => void;
@@ -291,15 +300,11 @@ function NavMenuPanel({
       id={id}
       role="menu"
       aria-label={label}
-      className={
-        overlay
-          ? "fixed z-30 min-w-48 max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border border-gray-alpha-400 bg-background-100 py-1"
-          : "absolute top-full left-0 z-30 mt-1 min-w-48 rounded-lg border border-gray-alpha-400 bg-background-100 py-1"
-      }
-      style={overlay ? { visibility: "hidden" } : undefined}
+      className="fixed z-30 min-w-48 max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border border-gray-alpha-400 bg-background-100 py-1"
+      style={{ visibility: "hidden" }}
     >
       {items.map((item, itemIndex) => {
-        const itemCurrent = isNavCurrent(item.href, pathname);
+        const itemCurrent = item.href === currentHref;
         return (
           <div key={item.id}>
             {item.dividerBefore ? (
@@ -316,7 +321,9 @@ function NavMenuPanel({
               aria-current={itemCurrent ? "page" : undefined}
               tabIndex={itemIndex === index ? 0 : -1}
               className={`flex min-h-11 items-center px-3 text-label-13 break-words focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none ${
-                itemCurrent ? "text-gray-1000" : "text-gray-900 hover:text-gray-1000"
+                itemCurrent
+                  ? "font-medium text-gray-1000 underline decoration-gray-alpha-400 underline-offset-4"
+                  : "text-gray-900 hover:text-gray-1000"
               }`}
               onClick={onClose}
               onKeyDown={(event) => onKeyDown(event, "item")}
@@ -328,8 +335,8 @@ function NavMenuPanel({
       })}
     </div>
   );
-  if (overlay && typeof document !== "undefined") {
-    return createPortal(panel, document.body);
+  if (typeof document === "undefined") {
+    return panel;
   }
-  return panel;
+  return createPortal(panel, document.body);
 }

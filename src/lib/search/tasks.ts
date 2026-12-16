@@ -1,4 +1,5 @@
 import { foldSearch } from "@/lib/assets/query";
+import { visibleSections } from "@/lib/site-nav";
 
 export type SearchTask = {
   id: string;
@@ -99,14 +100,55 @@ export const SEARCH_TASKS: readonly SearchTask[] = [
   },
 ];
 
+/** Pages the header should find that are not already in SEARCH_TASKS. */
+const NAV_SEARCH_DETAIL: Record<string, string> = {
+  "/gas": "National transmission system",
+  "/map": "Electricity and gas flows",
+  "/system/storage": "Pumped storage and batteries",
+  "/system/constraints": "Constraint cost and volume",
+  "/electricity/northern-ireland": "SONI and the all-island market",
+  "/projects": "Planning, construction and connection",
+  "/assets": "Power stations and sites",
+  "/prices/gas": "System Average Price",
+  "/power-cuts": "Cuts by network",
+  "/explained/grid-margin-notices": "Electricity margin notices",
+  "/system/whole-energy": "Annual energy balance",
+  "/methodology": "Sources, checks and definitions",
+  "/directory/identifiers": "MPID, BM Unit and GSP group",
+  "/changes": "Published register changes",
+  "/data-health": "Freshness of each series",
+};
+
+function extraNavTasks(): SearchTask[] {
+  const seen = new Set(SEARCH_TASKS.map((task) => task.href));
+  const tasks: SearchTask[] = [];
+  for (const section of visibleSections()) {
+    for (const item of section.items) {
+      if (seen.has(item.href)) {
+        continue;
+      }
+      seen.add(item.href);
+      tasks.push({
+        id: `nav-${item.id}`,
+        title: item.label,
+        detail: NAV_SEARCH_DETAIL[item.href] ?? item.label,
+        href: item.href,
+        keywords: item.label,
+      });
+    }
+  }
+  return tasks;
+}
+
 export function searchTasks(query: string): SearchTask[] {
   const tokens = foldSearch(query)
     .split(/[^a-z0-9]+/)
     .filter((token) => token.length > 0);
+  const pool = tokens.length === 0 ? SEARCH_TASKS : [...SEARCH_TASKS, ...extraNavTasks()];
   if (tokens.length === 0) {
-    return [...SEARCH_TASKS];
+    return [...pool];
   }
-  return SEARCH_TASKS.filter((task) => {
+  return pool.filter((task) => {
     const haystack = foldSearch(`${task.title} ${task.detail} ${task.keywords}`);
     return tokens.every((token) => haystack.includes(token));
   });

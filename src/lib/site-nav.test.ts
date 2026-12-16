@@ -9,8 +9,12 @@ import {
   hiddenNavHrefs,
   isIndexablePath,
   adjacentTabStop,
+  breadcrumbWithSection,
+  continueTarget,
+  matchingNavHref,
   menuKeyMotion,
   overlayMenuBox,
+  pathFromBreadcrumb,
   routeExists,
   SHIPPED_PAGE_ROUTES,
   SITE_NAV_CATALOG,
@@ -47,30 +51,38 @@ describe("site nav shell", () => {
       "/today",
       "/gas",
       "/map",
-      "/assets",
-      "/system/constraints",
-      "/system/warnings",
       "/system/balancing",
-      "/power-cuts",
       "/system/storage",
-      "/system/whole-energy",
+      "/system/constraints",
+      "/electricity/northern-ireland",
       "/projects",
       "/pipeline",
-      "/electricity/northern-ireland",
+      "/assets",
+      "/prices/gas",
+      "/explained/price-cap",
+      "/explained/price-cap/history",
+      "/power-cuts",
+      "/power-cuts/reliability",
+      "/system/warnings",
+      "/explained/grid-margin-notices",
+      "/system/whole-energy",
+      "/methodology",
+      "/records",
       "/directory",
+      "/directory/identifiers",
       "/tools",
       "/changes",
       "/api",
+      "/data-health",
+      "/data-sources",
     ]);
     expect(visibleHeaderNav().map((item) => item.label)).toEqual([
-      "Today",
-      "Gas",
-      "Map",
-      "Assets",
       "System",
-      "Directory and tools",
-      "Changes",
-      "API",
+      "Projects",
+      "Prices",
+      "Reliability",
+      "Explain",
+      "Data",
     ]);
     expect(hiddenNavHrefs()).toEqual([
       "/system/generation",
@@ -79,14 +91,12 @@ describe("site nav shell", () => {
       "/system/transfers",
     ]);
     expect(SITE_NAV_CATALOG.map((item) => item.label)).toEqual([
-      "Today",
-      "Gas",
-      "Map",
-      "Assets",
       "System",
-      "Directory and tools",
-      "Changes",
-      "API",
+      "Projects",
+      "Prices",
+      "Reliability",
+      "Explain",
+      "Data",
     ]);
   });
 
@@ -119,7 +129,7 @@ describe("site nav shell", () => {
     expect(SITE_NAV_LINKS).toContainEqual({ href: "/prices/gas", label: "Gas price" });
     expect(SITE_NAV_LINKS).toContainEqual({ href: "/api", label: "API" });
     expect(SITE_NAV_LINKS).toContainEqual({ href: "/data-health", label: "Data health" });
-    expect(visibleNavHrefs()).not.toContain("/data-health");
+    expect(visibleNavHrefs()).toContain("/data-health");
     expect(routeExists("/data-health")).toBe(true);
   });
 
@@ -179,6 +189,52 @@ describe("site nav shell", () => {
     expect(flipped.bottom).toBe(320 - 200 + 4);
     expect(flipped.maxHeight).toBe(200 - 4 - 8);
     expect(flipped.left).toBe(375 - 220 - 8);
+  });
+
+  it("resolves every visible href to one shipped page and keeps the longest match current", () => {
+    const discovered = discoverStaticPages();
+    for (const href of visibleNavHrefs()) {
+      expect(discovered).toContain(href);
+      expect(routeExists(href)).toBe(true);
+    }
+    expect(new Set(visibleNavHrefs()).size).toBe(visibleNavHrefs().length);
+    expect(matchingNavHref("/power-cuts/reliability", visibleNavHrefs())).toBe("/power-cuts/reliability");
+    expect(matchingNavHref("/explained/price-cap/history", visibleNavHrefs())).toBe("/explained/price-cap/history");
+    expect(matchingNavHref("/directory/identifiers", visibleNavHrefs())).toBe("/directory/identifiers");
+    expect(matchingNavHref("/assets/ast_example/slug", visibleNavHrefs())).toBe("/assets");
+    expect(matchingNavHref("/", visibleNavHrefs())).toBeNull();
+  });
+
+  it("adds a section crumb on deep pages and leaves a top-level page as itself", () => {
+    expect(pathFromBreadcrumb([{ label: "Prices" }, { label: "Gas" }])).toBe("/prices/gas");
+    expect(breadcrumbWithSection("/prices/gas", [{ label: "Prices" }, { label: "Gas" }])).toEqual([
+      { label: "Gas price" },
+    ]);
+    expect(pathFromBreadcrumb([{ href: "/explained/price-cap", label: "Price cap" }, { label: "History" }])).toBe(
+      "/explained/price-cap/history",
+    );
+    expect(
+      breadcrumbWithSection("/explained/price-cap/history", [
+        { label: "Grid", href: "/" },
+        { href: "/explained/price-cap", label: "Price cap" },
+        { label: "History" },
+      ]),
+    ).toEqual([
+      { href: "/prices/gas", label: "Prices and bills" },
+      { href: "/explained/price-cap", label: "Price cap" },
+      { label: "History" },
+    ]);
+    expect(breadcrumbWithSection("/system/storage", [{ label: "System" }, { label: "Storage" }])).toEqual([
+      { href: "/today", label: "Electricity and gas" },
+      { label: "Storage" },
+    ]);
+    expect(breadcrumbWithSection("/gas", [{ label: "Gas" }])).toEqual([{ label: "Gas" }]);
+    expect(breadcrumbWithSection("/system/whole-energy", [{ label: "System" }, { label: "Whole energy" }])).toEqual([
+      { label: "Whole energy" },
+    ]);
+    expect(continueTarget("/pipeline")).toEqual({ href: "/assets", label: "Assets" });
+    expect(continueTarget("/data-sources")?.href).toBe("/today");
+    expect(continueTarget("/privacy")).toEqual({ href: "/today", label: "Today" });
   });
 
   it("moves Tab to the header control beside the trigger", () => {

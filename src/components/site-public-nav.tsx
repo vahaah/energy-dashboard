@@ -1,39 +1,50 @@
 import Link from "next/link";
-import { routeExists } from "@/lib/site-nav";
+import { matchingNavHref, SITE_NAV_LINKS, visibleSections } from "@/lib/site-nav";
 
-export const SITE_NAV_LINKS = [
-  { href: "/today", label: "Today" },
-  { href: "/map", label: "Map" },
-  { href: "/assets", label: "Assets" },
-  { href: "/pipeline", label: "Pipeline" },
-  { href: "/directory", label: "Directory" },
-  { href: "/records", label: "Records" },
-  { href: "/prices/gas", label: "Gas price" },
-  { href: "/explained/price-cap", label: "Price cap" },
-  { href: "/methodology", label: "Methodology" },
-  { href: "/data-health", label: "Data health" },
-  { href: "/power-cuts", label: "Power cuts" },
-  { href: "/tools", label: "Tools" },
-  { href: "/changes", label: "Changes" },
-  { href: "/api", label: "API" },
-] as const;
+export { SITE_NAV_LINKS };
 
-export function SitePublicNav({ className = "" }: { className?: string }) {
-  const links = SITE_NAV_LINKS.filter((link) => routeExists(link.href));
+const LINK_CLASS =
+  "inline-flex min-h-11 items-center rounded-sm text-label-13 text-blue-700 underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none";
+
+export function SitePublicNav({
+  pathname = "/",
+  className = "",
+}: {
+  pathname?: string;
+  className?: string;
+}) {
+  const sections = visibleSections();
+  const current = matchingNavHref(
+    pathname,
+    sections.flatMap((section) => section.items.map((item) => item.href)),
+  );
   return (
-    <nav
-      aria-label="Site"
-      className={`flex flex-wrap gap-x-4 gap-y-2 text-label-13 text-gray-900 ${className}`.trim()}
-    >
-      {links.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className="inline-flex min-h-11 items-center text-label-13 text-blue-700 underline-offset-2 hover:underline sm:min-h-8"
-        >
-          {link.label}
-        </Link>
-      ))}
+    <nav aria-label="Site" className={className}>
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {sections.map((section) => (
+          <li key={section.id}>
+            <p id={`site-footer-${section.id}`} className="text-label-13 text-gray-1000">
+              {section.label}
+            </p>
+            <ul aria-labelledby={`site-footer-${section.id}`} className="mt-1">
+              {section.items.map((item) => (
+                <li key={item.href}>
+                  {item.dividerBefore ? (
+                    <p className="pt-3 text-label-12 text-gray-900">{item.dividerBefore}</p>
+                  ) : null}
+                  <Link
+                    href={item.href}
+                    aria-current={item.href === current ? "page" : undefined}
+                    className={LINK_CLASS}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

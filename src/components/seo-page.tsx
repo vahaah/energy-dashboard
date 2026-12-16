@@ -2,10 +2,13 @@ import type { ReactNode } from "react";
 import { ShareKit } from "@/components/share-kit";
 import { JsonLd } from "@/components/json-ld";
 import { SiteBreadcrumb, type BreadcrumbItem } from "@/components/site-breadcrumb";
+import { SiteContinue } from "@/components/site-continue";
 import { SiteLegalNav } from "@/components/site-legal-nav";
 import { SitePageHeader } from "@/components/site-page-header";
 import { SitePublicNav } from "@/components/site-public-nav";
+import { SiteSectionNav } from "@/components/site-section-nav";
 import { PAGE_STACK_CLASS } from "@/components/ui/card";
+import { breadcrumbWithSection, pathFromBreadcrumb } from "@/lib/site-nav";
 
 export function SeoPage({
   section,
@@ -30,12 +33,15 @@ export function SeoPage({
   schema?: { "@context": "https://schema.org"; "@graph": Array<Record<string, unknown>> };
   children: ReactNode;
 }) {
+  const path = pathFromBreadcrumb(breadcrumb);
+  const crumbs = path ? breadcrumbWithSection(path, breadcrumb) : breadcrumb;
   return (
     <div className="min-h-screen bg-background-100 text-gray-1000">
       {schema ? <JsonLd data={schema} /> : null}
       <SitePageHeader section={section} />
       <main id="content" className={PAGE_STACK_CLASS}>
-        <SiteBreadcrumb items={breadcrumb} />
+        <SiteBreadcrumb items={crumbs} />
+        <SiteSectionNav path={path} />
         {header ?? (
           <section>
             <h1 className="text-pretty text-heading-32 text-gray-1000">{title}</h1>
@@ -53,7 +59,8 @@ export function SeoPage({
         </div>
         {children}
         <footer className="border-t border-gray-alpha-400 pt-8 pb-4 text-copy-14 text-gray-900">
-          <SitePublicNav />
+          <SiteContinue path={path} />
+          <SitePublicNav pathname={path ?? "/"} className="mt-4" />
           <SiteLegalNav className="mt-4" />
           <p className="mt-4">
             Made by{" "}

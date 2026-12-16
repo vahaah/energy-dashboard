@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
 import { AssetSearchButton, AssetSearchDialogHost } from "@/components/asset-search";
 import { GridMark } from "@/components/grid-mark";
+import { SiteMobileMenu } from "@/components/site-mobile-menu";
 import { ConnectedSitePrimaryNav } from "@/components/site-primary-nav";
 import { CARD_PAD_X } from "@/components/ui/card";
-import { sectionRepeatsCompactNav } from "@/lib/site-nav";
+import { hereLabel } from "@/lib/site-nav";
+
+const CONTROL_CLASS =
+  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-gray-alpha-400 bg-background-100 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none";
 
 export function SiteTopBar({
   idPrefix,
@@ -24,6 +30,11 @@ export function SiteTopBar({
   skipLabel?: string;
 }) {
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname() || "/";
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath === pathname;
+  const here = hereLabel(pathname, section);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -39,6 +50,13 @@ export function SiteTopBar({
     return () => observer.disconnect();
   }, []);
 
+  const closeMenu = useCallback((restoreFocus: boolean) => {
+    setMenuPath(null);
+    if (restoreFocus) {
+      menuButtonRef.current?.focus();
+    }
+  }, []);
+
   return (
     <header ref={headerRef} className="sticky top-0 z-20 border-b border-gray-alpha-400 bg-background-100">
       <a
@@ -48,87 +66,36 @@ export function SiteTopBar({
         {skipLabel}
       </a>
       <div className={`mx-auto max-w-[1200px] ${CARD_PAD_X}`}>
-        <div className="flex min-h-16 items-center gap-3">
-          <Link href="/" className="flex h-11 shrink-0 items-center gap-2 text-gray-1000">
+        <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 py-2 lg:flex-nowrap lg:py-0">
+          <Link href="/" className="flex h-11 shrink-0 items-center gap-2 rounded-sm text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none">
             <GridMark />
             <span className="text-heading-16">Grid</span>
           </Link>
-          {section && !sectionRepeatsCompactNav(section) ? (
-            <p className="min-w-0 truncate text-label-13 text-gray-900 md:hidden">{section}</p>
-          ) : null}
-          <div className="hidden min-w-0 flex-1 md:block">
+          {here ? <p className="min-w-0 flex-1 truncate text-label-13 text-gray-900 lg:hidden">{here}</p> : null}
+          <div className="hidden min-w-0 flex-1 lg:block">
             <ConnectedSitePrimaryNav idPrefix={`${idPrefix}-desktop`} />
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            <div className="hidden md:block">
-              <AssetSearchButton />
-            </div>
+          <div className="ml-auto flex w-full max-w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+            <AssetSearchButton />
             {trailing}
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className={`${CONTROL_CLASS} lg:hidden`}
+              aria-label="Menu"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              onClick={() => setMenuPath((current) => (current === pathname ? null : pathname))}
+            >
+              {menuOpen ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
+            </button>
           </div>
-        </div>
-        <div className="flex min-w-0 items-center gap-3 border-t border-gray-alpha-400 py-2 md:hidden">
-          <AssetSearchButton />
-          <NavFadeScroll>
-            <ConnectedSitePrimaryNav idPrefix={`${idPrefix}-mobile`} compact />
-          </NavFadeScroll>
         </div>
       </div>
       {footer}
       <AssetSearchDialogHost />
+      <SiteMobileMenu open={menuOpen} pathname={pathname} onClose={closeMenu} />
     </header>
-  );
-}
-
-function NavFadeScroll({ children }: { children: ReactNode }) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ left: false, right: false });
-
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) {
-      return;
-    }
-    const update = () => {
-      const max = scroller.scrollWidth - scroller.clientWidth;
-      setEdges({
-        left: scroller.scrollLeft > 1,
-        right: max - scroller.scrollLeft > 1,
-      });
-    };
-    update();
-    scroller.addEventListener("scroll", update, { passive: true });
-    const observer = new ResizeObserver(update);
-    observer.observe(scroller);
-    const child = scroller.firstElementChild;
-    if (child) {
-      observer.observe(child);
-    }
-    return () => {
-      scroller.removeEventListener("scroll", update);
-      observer.disconnect();
-    };
-  }, []);
-
-  return (
-    <div className="relative min-w-0 flex-1">
-      <div
-        ref={scrollerRef}
-        className="overflow-x-auto overscroll-x-contain py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {children}
-      </div>
-      {edges.left ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-background-100 to-transparent"
-        />
-      ) : null}
-      {edges.right ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-background-100 to-transparent"
-        />
-      ) : null}
-    </div>
   );
 }
