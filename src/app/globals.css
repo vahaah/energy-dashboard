@@ -202,6 +202,18 @@ html.dark .today-map-dark {
   display: block;
 }
 
+.project-map-dark {
+  display: none;
+}
+
+html.dark .project-map-light {
+  display: none;
+}
+
+html.dark .project-map-dark {
+  display: block;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

@@ -211,6 +211,8 @@ The alt text counts those operating GB sites. The footer is `OGL_V3_ATTRIBUTION`
 
 `npm run catalogue:project-regions` stamps `region` onto `energy_projects.ndjson` from `data/catalogue/raw/repd.csv` (gitignored). `npm run catalogue:today-batteries` writes the battery pins from that same file. Neither script runs in `prebuild`, and neither falls through to HTTP. `catalogue:projects` already writes `region` from the REPD Region column; TEC rows stay `region: null`.
 
+`npm run catalogue:project-sites` writes `project_sites.ndjson` from that same REPD extract: county, local planning authority, British National Grid converted to latitude and longitude, and the milestone dates (application submitted, permission granted, construction start, operational). `--offline` reads `data/catalogue/raw/repd.csv` and does not fall through to HTTP. A download uses a 20 second timeout and two retries. TEC-only pipeline batteries with no region are matched to an unmerged REPD battery only when the normalised name is unique on both sides, or when one name is a word-prefix of the other, both capacities agree, and that REPD record has exactly one eligible TEC candidate. Anything else stays unmatched. The match does not change `project_id` or the canonical path. `/` stays `force-static` with `revalidate` 300 and does not import the project page, MapLibre, or the location raster. Project pages stay `force-static` with `revalidate` 86400. The map image is a separate static PNG route. Tinybird budget **+0**.
+
 ### P1A.6 National Gas physical spike
 
 Parsers and fixtures. `/gas` is P1A.8. The Blob publish path and the hourly cron are P1A.7. The Tinybird success path stays 378.
@@ -569,3 +571,13 @@ git push origin main
 # Or manual deploy
 vercel --prod
 ```
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

@@ -243,6 +243,13 @@ function regionOptions(region: string): PlaceOption[] {
   return [{ title: region, prose: `in ${prose}` }];
 }
 
+export function projectRegionPhrase(region: string): string {
+  if (/^offshore$/i.test(region)) {
+    return region;
+  }
+  return REGION_PROSE[region] ?? region;
+}
+
 /** Most specific human place first, then broader labels, then the region. */
 function projectPlaceOptions(input: ProjectSeoInput): PlaceOption[] {
   const town = clean(input.town);

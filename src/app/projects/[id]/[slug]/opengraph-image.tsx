@@ -5,6 +5,7 @@ import type { OgCacheSnapshot } from "@/lib/og/peek";
 import { renderOgImageResponse } from "@/lib/og/response";
 import { displayProjectName } from "@/lib/projects/copy";
 import { loadProjectCatalogue } from "@/lib/projects/load";
+import { loadProjectSites } from "@/lib/projects/sites";
 import { displayStageLabel } from "@/lib/projects/status";
 import { technologyLabel } from "@/lib/projects/technology";
 
@@ -33,6 +34,7 @@ export default async function ProjectOpenGraphImage({
   if (!project) {
     notFound();
   }
+  const site = loadProjectSites().byId.get(id);
   const neso = project.members.some((member) => member.source_id === "neso-open-data");
   const repd = project.members.some((member) => member.source_id === "desnz-repd");
   const source = [repd ? OGL_V3_ATTRIBUTION : "", neso ? NESO_OPEN_DATA_ATTRIBUTION : ""].filter(Boolean).join(" ");
@@ -43,7 +45,7 @@ export default async function ProjectOpenGraphImage({
       technology: technologyLabel(project.technology),
       capacity: capacityLabel(project.power_mw),
       status: displayStageLabel(project.display_stage),
-      region: project.region?.trim() || project.country,
+      region: project.region?.trim() || site?.matched_region || project.country,
       source: source || OGL_V3_ATTRIBUTION,
     },
     snapshot,

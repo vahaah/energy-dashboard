@@ -1,0 +1,13 @@
+{
+  "catalogue_schema_version": 1,
+  "source_release_id": "desnz-repd:repd-quarterly:2026-08-03T09:00:03.000Z",
+  "download_url": "https://assets.publishing.service.gov.uk/media/6a6cbdc00c36759b5ccaa305/REPD_Publication_Q2_2026.csv",
+  "extract_sha256": "sha256:48e76c49f33a1090e78108d1ea9bfe689b35963ea3be1bb4f6516d038a5ff862",
+  "bytes": 5219160,
+  "projects": 14144,
+  "with_county": 14143,
+  "with_coordinates": 14105,
+  "with_milestone": 14045,
+  "pipeline_batteries": 1282,
+  "pipeline_batteries_matched": 29
+}
