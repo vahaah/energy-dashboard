@@ -344,11 +344,18 @@ describe("IndexNow", () => {
       <url><loc>https://grid.vahaah.com/blank</loc></url>
     </urlset>`;
     const pagesStream = "https://grid.vahaah.com/sitemap/pages.xml";
-    let stored: { streams: Record<string, string> } | null = {
+    const seen = [
+      "https://grid.vahaah.com/blank",
+      "https://grid.vahaah.com/new",
+      "https://grid.vahaah.com/old",
+      "https://grid.vahaah.com/same",
+    ];
+    let stored: { streams: Record<string, string>; seen?: string[] } | null = {
       streams: {
         [pagesStream]: "2026-10-02T00:00:00.000Z",
         "https://grid.vahaah.com/sitemap/assets.xml": "2026-08-03T09:00:03.000Z",
       },
+      seen,
     };
     const posts: string[][] = [];
     const lines: string[] = [];
@@ -376,15 +383,17 @@ describe("IndexNow", () => {
         "https://grid.vahaah.com/sitemap/assets.xml": "2026-08-03T09:00:03.000Z",
         [pagesStream]: "2026-10-03T12:00:00.000Z",
       },
+      seen,
     });
     expect(lines).toEqual([
       "changed: 1 urls",
       "batch 1/1: 202 (1 urls)",
-      'marker: {"streams":{"https://grid.vahaah.com/sitemap/assets.xml":"2026-08-03T09:00:03.000Z","https://grid.vahaah.com/sitemap/pages.xml":"2026-10-03T12:00:00.000Z"}}',
+      'marker: {"streams":{"https://grid.vahaah.com/sitemap/assets.xml":"2026-08-03T09:00:03.000Z","https://grid.vahaah.com/sitemap/pages.xml":"2026-10-03T12:00:00.000Z"},"seen":["https://grid.vahaah.com/blank","https://grid.vahaah.com/new","https://grid.vahaah.com/old","https://grid.vahaah.com/same"]}',
     ]);
     expect(
       changedIndexNowUrls(sitemapUrlEntries(pages, pagesStream), {
         streams: { [pagesStream]: "2026-10-02T00:00:00.000Z" },
+        seen,
       }).map((entry) => entry.url),
     ).toEqual(["https://grid.vahaah.com/new"]);
     expect(maxLastmod(sitemapUrlEntries(pages, pagesStream))).toBe("2026-10-03T12:00:00.000Z");
@@ -405,6 +414,7 @@ describe("IndexNow", () => {
       },
     };
     expect(changedIndexNowUrls(entries, marker).map((entry) => entry.url)).toEqual([
+      "https://grid.vahaah.com/",
       "https://grid.vahaah.com/assets/new",
     ]);
     expect(advanceIndexNowMarker(marker, changedIndexNowUrls(entries, marker))).toEqual({
@@ -413,6 +423,40 @@ describe("IndexNow", () => {
         [assets]: "2026-10-20T00:00:00.000Z",
       },
     });
+  });
+
+  it("submits a newly published URL whose data date is behind the pages checkpoint", () => {
+    const pages = "https://grid.vahaah.com/sitemap/pages.xml";
+    const entries = [
+      { url: "https://grid.vahaah.com/", lastmod: "2026-12-15T18:00:00.000Z", stream: pages },
+      { url: "https://grid.vahaah.com/explained/price-cap/history", lastmod: "2026-11-25T00:00:00.000Z", stream: pages },
+      { url: "https://grid.vahaah.com/power-cuts/reliability", lastmod: "2026-01-15T00:00:00.000Z", stream: pages },
+      { url: "https://grid.vahaah.com/privacy", lastmod: "2026-10-01T00:00:00.000Z", stream: pages },
+    ];
+    const legacy = {
+      streams: { [pages]: "2026-12-15T18:00:00.000Z" },
+    };
+    expect(changedIndexNowUrls(entries, legacy).map((entry) => entry.url)).toEqual([
+      "https://grid.vahaah.com/",
+      "https://grid.vahaah.com/explained/price-cap/history",
+      "https://grid.vahaah.com/power-cuts/reliability",
+      "https://grid.vahaah.com/privacy",
+    ]);
+    const recorded = advanceIndexNowMarker(legacy, changedIndexNowUrls(entries, legacy), entries);
+    expect(recorded.streams[pages]).toBe("2026-12-15T18:00:00.000Z");
+    expect(recorded.seen).toEqual(entries.map((entry) => entry.url).sort());
+    const seen = {
+      streams: recorded.streams,
+      seen: recorded.seen,
+    };
+    expect(changedIndexNowUrls(entries, seen)).toEqual([]);
+    const withNew = [
+      ...entries,
+      { url: "https://grid.vahaah.com/explained/new", lastmod: "2026-01-15T00:00:00.000Z", stream: pages },
+    ];
+    expect(changedIndexNowUrls(withNew, seen).map((entry) => entry.url)).toEqual([
+      "https://grid.vahaah.com/explained/new",
+    ]);
   });
 
   it("treats main and a SHA on main as the production branch", () => {
@@ -512,7 +556,7 @@ describe("IndexNow", () => {
       expect(code).toBe(0);
       expect(lines[0]).toBe("marker: none");
       expect(readFileSync(path, "utf8")).toBe(
-        '{"streams":{"https://grid.vahaah.com/sitemap.xml":"2026-10-06T00:00:00.000Z"}}\n',
+        '{"streams":{"https://grid.vahaah.com/sitemap.xml":"2026-10-06T00:00:00.000Z"},"seen":["https://grid.vahaah.com/blank","https://grid.vahaah.com/dated"]}\n',
       );
     } finally {
       delete process.env[INDEXNOW_MARKER_FILE_ENV];
@@ -564,7 +608,7 @@ describe("IndexNow", () => {
       <url><loc>https://grid.vahaah.com/old</loc><lastmod>2026-10-01T00:00:00.000Z</lastmod></url>
       <url><loc>https://grid.vahaah.com/new</loc><lastmod>2026-10-05T00:00:00.000Z</lastmod></url>
     </urlset>`;
-    let stored: { streams: Record<string, string> } | null = {
+    let stored: { streams: Record<string, string>; seen?: string[] } | null = {
       streams: { "https://grid.vahaah.com/sitemap/assets.xml": "2026-08-03T09:00:03.000Z" },
     };
     const posts: string[][] = [];
@@ -590,6 +634,7 @@ describe("IndexNow", () => {
         "https://grid.vahaah.com/sitemap.xml": "2026-10-05T00:00:00.000Z",
         "https://grid.vahaah.com/sitemap/assets.xml": "2026-08-03T09:00:03.000Z",
       },
+      seen: ["https://grid.vahaah.com/new", "https://grid.vahaah.com/old"],
     });
   });
 

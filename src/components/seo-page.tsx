@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { CiteButton } from "@/components/cite-button";
-import { ShareButton } from "@/components/share-button";
+import { ShareKit } from "@/components/share-kit";
 import { JsonLd } from "@/components/json-ld";
 import { SiteBreadcrumb, type BreadcrumbItem } from "@/components/site-breadcrumb";
 import { SiteLegalNav } from "@/components/site-legal-nav";
@@ -25,7 +24,7 @@ export function SeoPage({
   breadcrumb: BreadcrumbItem[];
   cite: ReactNode;
   citation: string;
-  share?: { url: string; title: string };
+  share?: { url: string; title: string; embedUrl?: string };
   updated?: ReactNode;
   header?: ReactNode;
   schema?: { "@context": "https://schema.org"; "@graph": Array<Record<string, unknown>> };
@@ -41,13 +40,17 @@ export function SeoPage({
           <section>
             <h1 className="text-pretty text-heading-32 text-gray-1000">{title}</h1>
             <div className="mt-3 max-w-3xl text-copy-16 text-gray-900">{cite}</div>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <CiteButton text={citation} />
-              {share ? <ShareButton url={share.url} title={share.title} /> : null}
-              {updated}
-            </div>
           </section>
         )}
+        <div className="flex flex-wrap items-center gap-3">
+          <ShareKit
+            url={share?.url ?? ""}
+            title={share?.title ?? title}
+            citation={citation}
+            embedUrl={share?.embedUrl}
+          />
+          {updated}
+        </div>
         {children}
         <footer className="border-t border-gray-alpha-400 pt-8 pb-4 text-copy-14 text-gray-900">
           <SitePublicNav />

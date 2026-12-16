@@ -143,6 +143,11 @@ export default async function PriceCapPage() {
 
         <section>
           <h2 className="text-heading-24 text-gray-1000">Published Ofgem caps</h2>
+          <p className="mt-2 text-copy-16">
+            <Link href="/explained/price-cap/history" className="text-blue-700 underline-offset-2 hover:underline">
+              Price cap history since 2019
+            </Link>
+          </p>
           <p className="mt-2 max-w-3xl text-copy-14 text-gray-900">
             Typical dual-fuel Direct Debit household. Each row is the figure Ofgem published, with
             the announcement date. Typical consumption values changed on 1 July 2026, so earlier

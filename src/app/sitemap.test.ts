@@ -30,6 +30,7 @@ describe("sitemap", () => {
       "https://grid.vahaah.com/today",
       "https://grid.vahaah.com/gas",
       "https://grid.vahaah.com/power-cuts",
+      "https://grid.vahaah.com/power-cuts/reliability",
       "https://grid.vahaah.com/system/constraints",
       "https://grid.vahaah.com/system/balancing",
       "https://grid.vahaah.com/system/storage",
@@ -45,6 +46,7 @@ describe("sitemap", () => {
       "https://grid.vahaah.com/changes",
       "https://grid.vahaah.com/records",
       "https://grid.vahaah.com/explained/price-cap",
+      "https://grid.vahaah.com/explained/price-cap/history",
       "https://grid.vahaah.com/prices/gas",
       "https://grid.vahaah.com/methodology",
       "https://grid.vahaah.com/data-health",
@@ -111,7 +113,10 @@ describe("sitemap", () => {
     expect(lastModifiedForPath("/tools", stamps)).toBeUndefined();
     expect(lastModifiedForPath("/changes", stamps)).toBeUndefined();
     expect(pageLastModified("", stamps)).toBe(grid);
-    expect(pageLastModified("/explained/price-cap", stamps)).toEqual(contentRevision("/explained/price-cap"));
+    expect(pageLastModified("/explained/price-cap", stamps)?.toISOString()).toBe("2026-11-25T00:00:00.000Z");
+    expect(pageLastModified("/explained/price-cap/history", {})?.toISOString()).toBe("2026-11-25T00:00:00.000Z");
+    expect(pageLastModified("/power-cuts/reliability", {})?.toISOString()).toBe("2026-01-15T00:00:00.000Z");
+    expect(pageLastModified("/power-cuts", {})?.toISOString()).toBe("2026-01-15T00:00:00.000Z");
     expect(pageLastModified("/tools", {})).toBeInstanceOf(Date);
     expect(pageLastModified("/directory", {})).toBeInstanceOf(Date);
     expect(pageLastModified("/projects", {})).toBeInstanceOf(Date);
@@ -165,6 +170,15 @@ describe("sitemap", () => {
     for (const match of blocks) {
       expect(Number.isNaN(Date.parse(match[2] ?? ""))).toBe(false);
     }
+    const pagesXml = await (await getSitemapChild(new Request("https://grid.vahaah.com/sitemap/pages.xml"), {
+      params: Promise.resolve({ id: "pages.xml" }),
+    })).text();
+    const projectsXml = await (await getSitemapChild(new Request("https://grid.vahaah.com/sitemap/projects.xml"), {
+      params: Promise.resolve({ id: "projects.xml" }),
+    })).text();
+    expect(maxLastmod(pagesXml)).toBe(blocks[0]?.[2]);
+    expect(maxLastmod(projectsXml)).toBe(blocks[2]?.[2]);
+    expect(new Set(lastmods(projectsXml)).size).toBeGreaterThan(1);
     for (const loc of blocks.map((match) => match[1] ?? "")) {
       const id = new URL(loc).pathname.split("/").pop() ?? "";
       const child = await getSitemapChild(new Request(loc), { params: Promise.resolve({ id }) });
@@ -195,3 +209,11 @@ describe("sitemap", () => {
     expect(source).not.toContain("loadCachedPublicPrices");
   });
 });
+
+function lastmods(xml: string): string[] {
+  return [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1] ?? "");
+}
+
+function maxLastmod(xml: string): string {
+  return lastmods(xml).toSorted().at(-1) ?? "";
+}

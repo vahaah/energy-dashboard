@@ -69,6 +69,10 @@ export default async function DirectoryPage() {
             <Link href="/directory/identifiers" className="text-blue-700 underline-offset-2 hover:underline">
               Look up an MPID or industry code
             </Link>
+            {" · "}
+            <Link href="/tools" className="text-blue-700 underline-offset-2 hover:underline">
+              Tools
+            </Link>
           </p>
           <DirectoryNameSearch defaultDate={today} />
         </div>

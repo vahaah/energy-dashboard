@@ -87,6 +87,13 @@ function sourcesFor(route: Route, year: number): SourceCredit[] {
       return [GRID, GAS];
     case "/explained/price-cap":
       return [{ name: "Ofgem", attribution: "Source: Ofgem.", url: OFGEM_PRICE_CAP_HUB_URL }, GRID];
+    case "/explained/price-cap/history":
+    case "/explained/price-cap/history/embed":
+      return [
+        { name: "Ofgem", attribution: OGL_V3_ATTRIBUTION, url: OGL_V3_LICENCE_URL },
+        { name: "DESNZ", attribution: OGL_V3_ATTRIBUTION, url: OGL_V3_LICENCE_URL },
+        GRID,
+      ];
     case "/records":
       return [GRID, NESO, elexon(year)];
     case "/methodology":
@@ -138,6 +145,9 @@ function sourcesFor(route: Route, year: number): SourceCredit[] {
         GRID,
         { name: "Elexon ISD", attribution: ELEXON_ISD_ATTRIBUTION, url: ELEXON_ISD_URL },
       ];
+    case "/power-cuts/reliability":
+    case "/power-cuts/reliability/embed":
+      return [GRID, { name: "Ofgem", attribution: OFGEM_CI_CML_ATTRIBUTION, url: OGL_V3_LICENCE_URL }];
     case "/power-cuts":
       return [
         GRID,

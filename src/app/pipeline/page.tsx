@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PipelineFrame } from "@/components/pipeline/pipeline-frame";
 import { SeoPage } from "@/components/seo-page";
 import { FaqList } from "@/components/ui/faq-list";
@@ -55,6 +56,15 @@ export default function PipelinePage() {
         <section>
           <p className="text-label-12 text-gray-900">Pipeline</p>
           <h1 className="mt-2 text-heading-32 text-gray-1000">{PIPELINE_H1}</h1>
+          <p className="mt-3 text-copy-14 text-gray-900">
+            <Link href="/projects" className="text-blue-700 underline-offset-2 hover:underline">
+              Projects
+            </Link>
+            {" · "}
+            <Link href="/assets" className="text-blue-700 underline-offset-2 hover:underline">
+              Operating stations
+            </Link>
+          </p>
         </section>
       }
     >

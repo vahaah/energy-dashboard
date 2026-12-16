@@ -79,6 +79,7 @@ import { PriceCapHomeCard } from "@/components/price-cap-home-card";
 import type { HomeCardFile } from "@/lib/balancing/types";
 import { TodayMapCard } from "@/components/today-map-card";
 import { SectionBlock } from "@/components/section-block";
+import { SITE_ORIGIN } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
 import { TimeRangeSelector } from "@/components/time-range-selector";
 import { GbGasSapCard } from "@/components/gb-gas-sap-card";
@@ -124,6 +125,14 @@ function queryDateForPeriod(period: DashboardPeriod, date: string | null, today:
     return null;
   }
   return date;
+}
+
+function chartShare(id: string, title: string) {
+  return {
+    url: `${SITE_ORIGIN}/#${id}`,
+    title,
+    citation: `Grid, "${title}", grid.vahaah.com/#${id}.`,
+  };
 }
 
 export function Dashboard({
@@ -423,6 +432,7 @@ export function Dashboard({
 
         <SectionBlock
           id="section-price"
+          share={chartShare("section-price", "What does electricity cost?")}
           title="What does electricity cost?"
           tooltip="Market is the short-term wholesale market price from Elexon’s Market Index (APXMIDP). It is not the day-ahead auction price. System is the imbalance (cash-out) price for being long or short in a half-hour."
           footer={captionElexon()}
@@ -459,6 +469,7 @@ export function Dashboard({
 
         <SectionBlock
           id="section-transfers"
+          share={chartShare("section-transfers", "Where is power flowing?")}
           title="Where is power flowing?"
           tooltip="Interconnector flows into and out of Great Britain. Positive values are imports."
           footer={captionTransfers(transfersNeso)}
@@ -490,6 +501,8 @@ export function Dashboard({
         </SectionBlock>
 
         <SectionBlock
+          id="section-mix"
+          share={chartShare("section-mix", "How has the mix changed?")}
           title="How has the mix changed?"
           tooltip="How the generation stack shifts through the selected window, including embedded solar and wind."
           footer={captionGeneration(isNesoPeriod(mixPeriod))}
@@ -507,6 +520,7 @@ export function Dashboard({
 
         <SectionBlock
           id="section-commodities"
+          share={chartShare("section-commodities", "Gas and oil prices")}
           title="Gas and oil prices"
           tooltip="Oil and gas context on a slower market horizon. The chart keeps the full published set."
           footer={
@@ -580,6 +594,7 @@ export function Dashboard({
 
         <SectionBlock
           id="section-records"
+          share={chartShare("section-records", "Records and the energy transition")}
           title="Records and the energy transition"
           tooltip="Peaks, firsts and the coal-to-wind shift, computed from NESO historic generation mix. Supported by National Energy SO Open Data."
           footer={
@@ -612,6 +627,7 @@ export function Dashboard({
 
         <SectionBlock
           id="section-carbon"
+          share={chartShare("section-carbon", "How clean is it?")}
           title="How clean is it?"
           tooltip="Carbon intensity of GB electricity through the selected window. The line is a single colour; the bands behind it are the official index ranges. The 48-hour forecast is a derived cleanest-window answer from the NESO Carbon Intensity API."
           footer={captionCarbon(isNesoPeriod(carbonPeriod))}
@@ -666,7 +682,27 @@ export function Dashboard({
             <Link href="/api" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
               API page
             </Link>{" "}
-            documents the public JSON.
+            documents the public JSON. Stations are in the{" "}
+            <Link href="/assets" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+              asset directory
+            </Link>
+            , the build queue is the{" "}
+            <Link href="/pipeline" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+              pipeline
+            </Link>
+            , organisations are in the{" "}
+            <Link href="/directory" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+              directory
+            </Link>
+            , and official services are under{" "}
+            <Link href="/tools" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+              tools
+            </Link>
+            . Freshness of each series is on{" "}
+            <Link href="/data-health" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+              data health
+            </Link>
+            .
           </p>
           <p className="mt-3 max-w-3xl text-copy-14 text-gray-900">
             {elexonBmrsAttribution()}{" "}

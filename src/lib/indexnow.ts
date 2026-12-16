@@ -201,25 +201,51 @@ export function lastmodTime(value: string | null | undefined): number | null {
   return Number.isFinite(time) ? time : null;
 }
 
-/** URLs whose lastmod is strictly newer than that sitemap stream's checkpoint. */
+function isPagesSitemap(stream: string): boolean {
+  try {
+    return new URL(stream).pathname === "/sitemap/pages.xml";
+  } catch {
+    return stream.endsWith("/sitemap/pages.xml");
+  }
+}
+
+/**
+ * URLs whose lastmod is strictly newer than that sitemap stream's checkpoint,
+ * plus URLs the checkpoint has never seen.
+ * A marker with no `seen` list still posts pages the watermark would hide,
+ * so a newly published URL with an older data date is submitted once.
+ */
 export function changedIndexNowUrls(
   entries: readonly SitemapUrlEntry[],
   marker: IndexNowMarker | null,
 ): SitemapUrlEntry[] {
   const streams = marker?.streams ?? {};
+  const known = marker?.seen == null ? null : new Set(marker.seen);
   return entries.filter((entry) => {
+    if (known?.has(entry.url)) {
+      const time = lastmodTime(entry.lastmod);
+      if (time == null) return false;
+      const floor = lastmodTime(streams[entry.stream]);
+      if (floor == null) return true;
+      return time > floor;
+    }
+    if (known) return true;
     const time = lastmodTime(entry.lastmod);
-    if (time == null) return false;
     const floor = lastmodTime(streams[entry.stream]);
-    if (floor == null) return true;
-    return time > floor;
+    if (time != null && (floor == null || time > floor)) return true;
+    return isPagesSitemap(entry.stream) && floor != null && (time == null || time <= floor);
   });
 }
 
-/** Advance only the streams represented in `submitted`. Other checkpoints stay. */
+/**
+ * Advance only the streams represented in `submitted`. A submitted lastmod
+ * never rewinds a checkpoint. `catalog` is the sitemap just read; those URLs
+ * are recorded as seen so the next run does not treat them as new.
+ */
 export function advanceIndexNowMarker(
   previous: IndexNowMarker | null,
   submitted: readonly SitemapUrlEntry[],
+  catalog?: readonly SitemapUrlEntry[],
 ): IndexNowMarker {
   const streams = { ...(previous?.streams ?? {}) };
   const best = new Map<string, number>();
@@ -230,9 +256,16 @@ export function advanceIndexNowMarker(
     if (current == null || time > current) best.set(entry.stream, time);
   }
   for (const [stream, time] of best) {
-    streams[stream] = new Date(time).toISOString();
+    const previousTime = lastmodTime(streams[stream]);
+    streams[stream] = new Date(previousTime == null ? time : Math.max(previousTime, time)).toISOString();
   }
-  return { streams };
+  const marker: IndexNowMarker = { streams };
+  if (catalog || previous?.seen) {
+    const seen = new Set(previous?.seen ?? []);
+    for (const entry of catalog ?? []) seen.add(entry.url);
+    marker.seen = [...seen].sort();
+  }
+  return marker;
 }
 
 export function maxLastmod(entries: readonly SitemapUrlEntry[]): string | null {
@@ -393,7 +426,7 @@ async function submitAll(
     log(`marker: error ${errorMessage(error)}`);
     previous = null;
   }
-  return writeMarker(markerStore, advanceIndexNowMarker(previous, entries), log);
+  return writeMarker(markerStore, advanceIndexNowMarker(previous, entries, entries), log);
 }
 
 async function submitChanged(
@@ -418,11 +451,17 @@ async function submitChanged(
   }
   const selected = marker == null ? [...entries] : changedIndexNowUrls(entries, marker);
   log(`changed: ${selected.length} urls`);
-  if (selected.length === 0) return 0;
+  const next = advanceIndexNowMarker(marker, selected, entries);
+  if (selected.length === 0) {
+    if (markerStore && marker && marker.seen == null) {
+      return writeMarker(markerStore, next, log);
+    }
+    return 0;
+  }
   const code = await postIndexNow(selected.map((entry) => entry.url), key, fetchImpl, log, sleep);
   if (code !== 0) return code;
   if (!markerStore) return 0;
-  return writeMarker(markerStore, advanceIndexNowMarker(marker, selected), log);
+  return writeMarker(markerStore, next, log);
 }
 
 async function writeMarker(

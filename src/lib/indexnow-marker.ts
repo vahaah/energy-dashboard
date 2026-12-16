@@ -13,6 +13,11 @@ export const INDEXNOW_MARKER_FILE_ENV = "INDEXNOW_MARKER_FILE";
 /** One checkpoint per sitemap child. A pages build time must not hide an older catalogue stream. */
 export type IndexNowMarker = {
   streams: Record<string, string>;
+  /**
+   * URLs already considered for changed mode.
+   * Absent on a checkpoint written before URL tracking.
+   */
+  seen?: string[];
 };
 
 export type IndexNowMarkerStore = {
@@ -26,7 +31,11 @@ export function formatIndexNowMarker(marker: IndexNowMarker): string {
     const value = marker.streams[key];
     if (value) streams[key] = value;
   }
-  return JSON.stringify({ streams });
+  const body: { streams: Record<string, string>; seen?: string[] } = { streams };
+  if (marker.seen && marker.seen.length > 0) {
+    body.seen = [...marker.seen].sort();
+  }
+  return JSON.stringify(body);
 }
 
 export function parseIndexNowMarker(value: unknown): IndexNowMarker | null {
@@ -38,7 +47,11 @@ export function parseIndexNowMarker(value: unknown): IndexNowMarker | null {
     throw new Error("marker: invalid");
   }
   if ("streams" in record) {
-    return { streams: canonicalStreams(record.streams) };
+    const marker: IndexNowMarker = { streams: canonicalStreams(record.streams) };
+    if ("seen" in record && record.seen != null) {
+      marker.seen = canonicalSeen(record.seen);
+    }
+    return marker;
   }
   // A single watermark from the first draft. It is not applied to every stream.
   if ("lastmod" in record) {
@@ -178,6 +191,13 @@ function canonicalStreams(value: unknown): Record<string, string> {
     streams[key] = new Date(Date.parse(raw)).toISOString();
   }
   return streams;
+}
+
+function canonicalSeen(value: unknown): string[] {
+  if (!Array.isArray(value) || value.some((entry) => typeof entry !== "string" || entry.length === 0)) {
+    throw new Error("marker: invalid");
+  }
+  return [...new Set(value)].sort();
 }
 
 function assertInstant(value: unknown): asserts value is string {

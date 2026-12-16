@@ -106,9 +106,10 @@ test("search finds a planning project and a page", async ({ page }) => {
   await input.fill("eurocell nickel");
   await expect(dialog.getByRole("option", { name: /Eurocell Nickel/ })).toBeVisible();
   await input.fill("price cap");
-  const priceCap = dialog.getByRole("option", { name: /Price cap/ });
+  const priceCap = dialog.locator("[role='option'][href='/explained/price-cap']");
   await expect(priceCap).toBeVisible();
   await expect(priceCap).toHaveAttribute("href", "/explained/price-cap");
+  await expect(dialog.locator("[role='option'][href='/explained/price-cap/history']")).toBeVisible();
 });
 
 test("clicking a search result closes the dialog", async ({ page }) => {

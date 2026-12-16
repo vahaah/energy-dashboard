@@ -20,6 +20,12 @@ export function PriceCapHomeCard() {
       >
         January 2027 price cap
       </Link>
+      <Link
+        href="/explained/price-cap/history"
+        className="mt-1 inline-flex h-11 items-center text-copy-14 text-blue-700 underline-offset-2 hover:underline"
+      >
+        Price cap history
+      </Link>
     </Card>
   );
 }
