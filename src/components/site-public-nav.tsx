@@ -20,9 +20,9 @@ export function SitePublicNav({
   );
   return (
     <nav aria-label="Site" className={className}>
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-3">
         {sections.map((section) => (
-          <li key={section.id}>
+          <li key={section.id} className="min-w-0">
             <p id={`site-footer-${section.id}`} className="text-label-13 text-gray-1000">
               {section.label}
             </p>

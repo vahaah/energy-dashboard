@@ -53,7 +53,8 @@ describe("primary nav", () => {
     expect(topBar).toContain("min-[800px]:hidden");
     expect(topBar).toContain("hidden min-w-0 flex-1 min-[800px]:block");
     expect(topBar).toContain("data-site-menu-toggle");
-    expect(topBar).toMatch(/\n\s+Menu\n/);
+    expect(topBar).toContain("☰ Menu");
+    expect(topBar).toContain("✕ Close");
     expect(topBar).toContain("flex-nowrap");
     expect(topBar).toContain("h-16");
     expect(topBar).not.toContain("overflow-x-auto");

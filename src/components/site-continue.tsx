@@ -10,14 +10,11 @@ export function SiteContinue({ path }: { path: string | null }) {
     return null;
   }
   return (
-    <p className="text-copy-14 text-gray-900">
-      Next:{" "}
-      <Link
-        href={next.href}
-        className="inline-flex min-h-11 items-center text-blue-700 underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none"
-      >
-        {next.label}
-      </Link>
-    </p>
+    <Link
+      href={next.href}
+      className="flex h-12 w-full items-center rounded-md border border-gray-alpha-400 px-3 text-copy-14 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none"
+    >
+      {`Next: ${next.label} →`}
+    </Link>
   );
 }

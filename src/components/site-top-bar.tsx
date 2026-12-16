@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
 import { AssetSearchButton, AssetSearchDialogHost } from "@/components/asset-search";
 import { GridMark } from "@/components/grid-mark";
 import { SiteMobileMenu } from "@/components/site-mobile-menu";
@@ -73,7 +72,7 @@ export function SiteTopBar({
               <span className="text-heading-16">Grid</span>
             </Link>
             {here ? (
-              <p className="min-w-0 truncate text-label-13 text-gray-900 min-[800px]:hidden">{here}</p>
+              <p className="hidden min-w-0 truncate text-label-13 text-gray-900 min-[360px]:inline min-[800px]:hidden">{here}</p>
             ) : null}
           </div>
           <div className="hidden min-w-0 flex-1 min-[800px]:block">
@@ -92,8 +91,7 @@ export function SiteTopBar({
               aria-controls="site-menu"
               onClick={() => setMenuPath((current) => (current === pathname ? null : pathname))}
             >
-              <Menu className="size-4" aria-hidden="true" />
-              Menu
+              {menuOpen ? "✕ Close" : "☰ Menu"}
             </button>
           </div>
         </div>

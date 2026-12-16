@@ -171,9 +171,9 @@ export function SiteMobileMenu({
                     <Link
                       href={item.href}
                       aria-current={itemCurrent ? "page" : undefined}
-                      className={`flex min-h-11 items-center border-l-2 text-[15px] text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none sm:text-base ${
-                        item.dividerBefore ? "pr-3 pl-4" : "px-3"
-                      } ${itemCurrent ? "border-gray-1000 font-medium" : "border-transparent"}`}
+                      className={`flex min-h-11 items-center border-l-2 px-3 text-[15px] text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none sm:text-base ${
+                        itemCurrent ? "border-gray-1000 font-medium" : "border-transparent"
+                      }`}
                       onClick={() => onClose(false)}
                     >
                       {item.label}

@@ -47,8 +47,7 @@ export default function WholeEnergyPage() {
       citation={`Grid, "How Britain's energy fits together", grid.vahaah.com/system/whole-energy, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${WHOLE_ENERGY_ATTRIBUTION}`}
       header={
         <section>
-          <p className="text-label-12 text-gray-900">System</p>
-          <h1 className="mt-2 text-heading-32 text-gray-1000">{WHOLE_ENERGY_H1}</h1>
+          <h1 className="text-heading-32 text-gray-1000">{WHOLE_ENERGY_H1}</h1>
           <p className="mt-3 max-w-3xl text-copy-16 text-gray-900">{standfirst}</p>
         </section>
       }

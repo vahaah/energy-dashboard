@@ -20,6 +20,8 @@ export function SeoPage({
   updated,
   header,
   schema,
+  related,
+  showContinue = true,
   children,
 }: {
   section: string;
@@ -31,6 +33,8 @@ export function SeoPage({
   updated?: ReactNode;
   header?: ReactNode;
   schema?: { "@context": "https://schema.org"; "@graph": Array<Record<string, unknown>> };
+  related?: ReactNode;
+  showContinue?: boolean;
   children: ReactNode;
 }) {
   const path = pathFromBreadcrumb(breadcrumb);
@@ -59,7 +63,8 @@ export function SeoPage({
         </div>
         {children}
         <footer className="border-t border-gray-alpha-400 pt-8 pb-4 text-copy-14 text-gray-900">
-          <SiteContinue path={path} />
+          {showContinue ? <SiteContinue path={path} /> : null}
+          {related ? <div className={showContinue ? "mt-4" : undefined}>{related}</div> : null}
           <SitePublicNav pathname={path ?? "/"} className="mt-4" />
           <SiteLegalNav className="mt-4" />
           <p className="mt-4">

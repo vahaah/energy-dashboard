@@ -26,6 +26,7 @@
   --color-gray-alpha-100: var(--gray-alpha-100);
   --color-gray-alpha-200: var(--gray-alpha-200);
   --color-gray-alpha-400: var(--gray-alpha-400);
+  --color-border: var(--gray-alpha-400);
   --color-gray-alpha-600: var(--gray-alpha-600);
 
   --color-blue-700: var(--blue-700);

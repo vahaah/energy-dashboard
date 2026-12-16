@@ -321,9 +321,9 @@ function NavMenuPanel({
               }}
               aria-current={itemCurrent ? "page" : undefined}
               tabIndex={itemIndex === index ? 0 : -1}
-              className={`flex min-h-11 items-center border-l-2 text-[15px] break-words text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none ${
-                item.dividerBefore ? "pr-3 pl-6" : "px-3"
-              } ${itemCurrent ? "border-gray-1000 font-medium" : "border-transparent"}`}
+              className={`flex min-h-11 items-center border-l-2 px-3 text-[15px] break-words text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none ${
+                itemCurrent ? "border-gray-1000 font-medium" : "border-transparent"
+              }`}
               onClick={onClose}
               onKeyDown={(event) => onKeyDown(event, "item")}
             >
