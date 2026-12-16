@@ -52,6 +52,10 @@
     {
       "path": "/api/cron-power-cuts",
       "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron-warnings",
+      "schedule": "*/15 * * * *"
     }
   ],
   "functions": {
@@ -59,6 +63,9 @@
       "regions": ["lhr1"]
     },
     "src/app/api/cron-power-cuts/route.ts": {
+      "regions": ["lhr1"]
+    },
+    "src/app/api/cron-warnings/route.ts": {
       "regions": ["lhr1"]
     }
   }

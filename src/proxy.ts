@@ -31,6 +31,7 @@ const CRON_OR_HEALTH = new Set([
   "/api/cron-tec",
   "/api/cron-northern-ireland",
   "/api/cron-power-cuts",
+  "/api/cron-warnings",
   "/api/health",
 ]);
 

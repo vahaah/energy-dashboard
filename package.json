@@ -42,7 +42,8 @@
     "basemap:style": "tsx scripts/build-basemap-style.ts",
     "indexnow": "tsx scripts/indexnow.ts",
     "indexnow:once": "tsx scripts/indexnow-once.ts",
-    "balancing:backfill": "tsx scripts/backfill-balancing.ts"
+    "balancing:backfill": "tsx scripts/backfill-balancing.ts",
+    "warnings:backfill": "tsx scripts/backfill-warnings.ts"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.17",

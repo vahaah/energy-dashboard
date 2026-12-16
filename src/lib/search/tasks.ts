@@ -77,6 +77,13 @@ export const SEARCH_TASKS: readonly SearchTask[] = [
     keywords: "records highest wind historic mix over time",
   },
   {
+    id: "warnings",
+    title: "Grid warnings",
+    detail: "Electricity Margin Notices and whether one is in force",
+    href: "/system/warnings",
+    keywords: "national grid status margin notice emn warning system warning capacity market",
+  },
+  {
     id: "balancing",
     title: "Balancing",
     detail: "Balancing cost and traded electricity",
