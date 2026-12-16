@@ -17,6 +17,16 @@ describe("GET /projects/rows", () => {
     expect(rejected.status).toBe(400);
   });
 
+  it("filters by region and technology", async () => {
+    const response = await GET(
+      new Request("http://localhost/projects/rows?region=South%20East&technology=Solar%20PV&page=1"),
+    );
+    const body = (await response.json()) as { total: number; projects: { technology: string; region: string | null }[] };
+    expect(response.status).toBe(200);
+    expect(body.total).toBeGreaterThan(0);
+    expect(body.projects.every((row) => row.technology === "Solar PV" && row.region === "South East")).toBe(true);
+  });
+
   it("filters by technology without returning the register", async () => {
     const response = await GET(new Request("http://localhost/projects/rows?technology=Solar%20PV&page=1"));
     const body = (await response.json()) as { total: number; projects: { technology: string }[] };

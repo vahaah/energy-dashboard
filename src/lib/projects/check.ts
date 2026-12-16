@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseNdjson } from "@/lib/catalogue/load";
+import { isPipelineTecBattery } from "@/lib/projects/battery-match";
+import { inGreatBritain } from "@/lib/projects/repd-place";
 import { projectIdForMembers } from "@/lib/projects/ids";
 import {
   CHANGE_EVENTS_FILE,
@@ -9,7 +11,17 @@ import {
   MERGES_FILE,
   PROJECTS_FILE,
   projectMergesSchema,
+  type EnergyProject,
 } from "@/lib/projects/schema";
+import {
+  PROJECT_SITES_FILE,
+  PROJECT_SITES_MANIFEST,
+  normaliseProjectSite,
+  projectSiteSchema,
+  projectSitesManifestSchema,
+  siteStats,
+  type ProjectSite,
+} from "@/lib/projects/sites";
 import { deriveDisplayStage } from "@/lib/projects/status";
 import { pairKey } from "@/lib/projects/merge";
 
@@ -37,6 +49,7 @@ export function checkProjectFiles(dir: string, options: { required: boolean }): 
     return parsed.errors;
   }
   const ids = new Set<string>();
+  const projects: EnergyProject[] = [];
   for (const value of parsed.data) {
     const record = energyProjectSchema.safeParse(value);
     if (!record.success) {
@@ -74,7 +87,9 @@ export function checkProjectFiles(dir: string, options: { required: boolean }): 
     if (new Set(sources).size !== sources.length) {
       errors.push(`${PROJECTS_FILE}: ${row.project_id} repeats a source`);
     }
+    projects.push(row);
   }
+  errors.push(...checkProjectSites(dir, projects));
 
   let mergesText = "";
   try {
@@ -126,6 +141,115 @@ export function checkProjectFiles(dir: string, options: { required: boolean }): 
         errors.push(`${CHANGE_EVENTS_FILE}: ${event.entity} uses cancelled`);
       }
     }
+  }
+  return errors;
+}
+
+function checkProjectSites(dir: string, projects: readonly EnergyProject[]): string[] {
+  const sitesPath = join(dir, PROJECT_SITES_FILE);
+  const manifestPath = join(dir, PROJECT_SITES_MANIFEST);
+  if (!existsSync(sitesPath) || !existsSync(manifestPath)) {
+    return projects.length > 0 ? [`missing ${PROJECT_SITES_FILE} or ${PROJECT_SITES_MANIFEST}`] : [];
+  }
+  const errors: string[] = [];
+  const sites: ProjectSite[] = [];
+  const seen = new Set<string>();
+  const matchedRefs = new Set<string>();
+  for (const line of readFileSync(sitesPath, "utf8").split("\n")) {
+    if (line.trim().length === 0) {
+      continue;
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      errors.push(`${PROJECT_SITES_FILE}: a line is not JSON`);
+      continue;
+    }
+    const record = projectSiteSchema.safeParse(parsed);
+    if (!record.success) {
+      errors.push(`${PROJECT_SITES_FILE}: ${record.error.issues.map((issue) => issue.message).join("; ")}`);
+      continue;
+    }
+    const site = normaliseProjectSite(record.data);
+    if (seen.has(site.project_id)) {
+      errors.push(`${PROJECT_SITES_FILE}: duplicate ${site.project_id}`);
+    }
+    seen.add(site.project_id);
+    const hasLatitude = site.latitude !== null;
+    const hasLongitude = site.longitude !== null;
+    if (hasLatitude !== hasLongitude) {
+      errors.push(`${PROJECT_SITES_FILE}: ${site.project_id} has only one coordinate`);
+    }
+    if (site.latitude !== null && site.longitude !== null && !inGreatBritain(site.latitude, site.longitude)) {
+      errors.push(`${PROJECT_SITES_FILE}: ${site.project_id} is outside Great Britain`);
+    }
+    const matched = site.matched_repd_ref !== null;
+    if (matched !== (site.match_method !== null)) {
+      errors.push(`${PROJECT_SITES_FILE}: ${site.project_id} match is incomplete`);
+    }
+    if (!matched && (site.matched_region !== null || site.matched_country !== null)) {
+      errors.push(`${PROJECT_SITES_FILE}: ${site.project_id} has a matched place without a REPD ref`);
+    }
+    if (site.matched_repd_ref) {
+      if (matchedRefs.has(site.matched_repd_ref)) {
+        errors.push(`${PROJECT_SITES_FILE}: ${site.matched_repd_ref} is matched twice`);
+      }
+      matchedRefs.add(site.matched_repd_ref);
+    }
+    sites.push(site);
+  }
+  const byId = new Map(projects.map((project) => [project.project_id, project]));
+  const repdByRef = new Map<string, EnergyProject>();
+  for (const project of projects) {
+    for (const member of project.members) {
+      if (member.source_id === "desnz-repd") {
+        repdByRef.set(member.external_ref, project);
+      }
+    }
+  }
+  for (const site of sites) {
+    const project = byId.get(site.project_id);
+    if (!project) {
+      errors.push(`${PROJECT_SITES_FILE}: ${site.project_id} is not in the register`);
+      continue;
+    }
+    if (!site.matched_repd_ref) {
+      continue;
+    }
+    if (!isPipelineTecBattery(project)) {
+      errors.push(`${PROJECT_SITES_FILE}: ${site.project_id} is not a TEC-only pipeline battery`);
+    }
+    const repd = repdByRef.get(site.matched_repd_ref);
+    if (!repd) {
+      errors.push(`${PROJECT_SITES_FILE}: ${site.matched_repd_ref} is not a REPD project`);
+      continue;
+    }
+    if (repd.technology !== "battery" || repd.members.some((member) => member.source_id === "neso-open-data")) {
+      errors.push(`${PROJECT_SITES_FILE}: ${site.matched_repd_ref} is not an unmerged REPD battery`);
+    }
+  }
+  let manifest: ReturnType<typeof projectSitesManifestSchema.safeParse>;
+  try {
+    manifest = projectSitesManifestSchema.safeParse(JSON.parse(readFileSync(manifestPath, "utf8")));
+  } catch {
+    return [...errors, `missing ${PROJECT_SITES_MANIFEST}`];
+  }
+  if (!manifest.success) {
+    errors.push(`${PROJECT_SITES_MANIFEST}: ${manifest.error.issues.map((issue) => issue.message).join("; ")}`);
+    return errors;
+  }
+  const stats = siteStats(projects, sites);
+  const expected = manifest.data;
+  if (
+    expected.projects !== stats.projects ||
+    expected.with_county !== stats.with_county ||
+    expected.with_coordinates !== stats.with_coordinates ||
+    expected.with_milestone !== stats.with_milestone ||
+    expected.pipeline_batteries !== stats.pipeline_batteries ||
+    expected.pipeline_batteries_matched !== stats.pipeline_batteries_matched
+  ) {
+    errors.push(`${PROJECT_SITES_MANIFEST} does not match ${PROJECT_SITES_FILE}`);
   }
   return errors;
 }
