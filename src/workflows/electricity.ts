@@ -22,6 +22,8 @@ const LIVE_PIPE_IDS = [
 /**
  * On the hour: four fetches, two Events posts, then the six live pipes.
  * On the half-hour: the six pipes only. Steps run one after another.
+ * /api/cron and /api/cron-warm share the slot. The winner records both jobs
+ * so the loser's health row does not freeze.
  */
 export async function electricitySlot(
   slot: string,
@@ -34,6 +36,7 @@ export async function electricitySlot(
   if (claimed.skipped) {
     return;
   }
+  console.info("[workflow] electricity slot", { job, slot });
   try {
     if (slot.slice(14, 16) === "00") {
       await fetchCarbonStep(slot, nowIso);
@@ -50,10 +53,12 @@ export async function electricitySlot(
     await warmPipeStep(LIVE_PIPE_IDS[4], nowIso);
     await warmPipeStep(LIVE_PIPE_IDS[5], nowIso);
     await publishStep(nowIso, false);
-    await recordJobSuccessStep(job, nowIso);
+    await recordJobSuccessStep("cron", nowIso);
+    await recordJobSuccessStep("cron-warm", nowIso);
   } catch (error) {
     const message = error instanceof Error ? error.message : "cron step failed";
-    await recordJobFailureStep(job, message);
+    await recordJobFailureStep("cron", message);
+    await recordJobFailureStep("cron-warm", message);
     throw error;
   }
 }

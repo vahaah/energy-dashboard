@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { FatalError, RetryableError } from "workflow";
+import { parseCsv } from "@/lib/catalogue/assets/parse";
 import { blobReadbackError, fitsInlineResult, putImmutable, readUntilPresent } from "@/lib/blob-readback";
 import { canonicalJson, sha256Bytes, sha256Prefixed } from "@/lib/catalogue/canonical";
 import {
@@ -35,7 +36,8 @@ export const TEC_PACKAGE_URL =
   "https://api.neso.energy/api/3/action/package_show?id=transmission-entry-capacity-tec-register";
 export const TEC_RESOURCE_NAME = "TEC Register";
 
-const FETCH_TIMEOUT_MS = 90_000;
+const FETCH_TIMEOUT_MS = 45_000;
+const FETCH_ATTEMPTS = 3;
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 
 export type FetchMeta = {
@@ -82,12 +84,99 @@ class TecHttpError extends Error {
   }
 }
 
-async function fetchText(url: string): Promise<string> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+function isNesoHost(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return host === "api.neso.energy" || host.endsWith(".neso.energy");
+  } catch {
+    return false;
+  }
+}
+
+/** A header cell named Project Name, including a quoted header or a moved column. */
+function isTecCsv(text: string): boolean {
+  const trimmed = text.replace(/^\uFEFF/, "").trimStart();
+  if (trimmed.startsWith("<")) {
+    return false;
+  }
+  const header = parseCsv(text)[0];
+  if (!header) {
+    return false;
+  }
+  return header.some((cell) => cell.trim() === "Project Name");
+}
+
+/** NESO's download sometimes answers with an HTML page that links the signed file. */
+function signedDownloadUrl(text: string): string | null {
+  const match = /href="(https:\/\/[^"]+)"/i.exec(text);
+  if (!match?.[1]) {
+    return null;
+  }
+  try {
+    const url = new URL(match[1].replace(/&amp;/g, "&"));
+    if (url.protocol !== "https:" || !url.hostname.endsWith(".r2.cloudflarestorage.com")) {
+      return null;
+    }
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+async function readBody(url: string, gapMs: number, nowMs?: number): Promise<string> {
+  if (isNesoHost(url)) {
+    await paceNeso(gapMs, nowMs);
+  }
+  const response = await fetch(url, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
   if (!response.ok) {
     throw new TecHttpError(response.status);
   }
   return response.text();
+}
+
+async function fetchText(url: string, gapMs: number, nowMs?: number): Promise<string> {
+  let last: unknown;
+  for (let attempt = 0; attempt < FETCH_ATTEMPTS; attempt += 1) {
+    try {
+      const text = await readBody(url, gapMs, attempt === 0 ? nowMs : undefined);
+      if (isTecCsv(text)) {
+        return text;
+      }
+      const next = signedDownloadUrl(text);
+      if (next) {
+        const followed = await readBody(next, gapMs);
+        if (isTecCsv(followed)) {
+          return followed;
+        }
+      }
+      const trimmed = text.replace(/^\uFEFF/, "").trimStart();
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        return text;
+      }
+      throw new Error("NESO TEC download was not a CSV");
+    } catch (error) {
+      if (error instanceof TecHttpError || error instanceof FatalError) {
+        throw error;
+      }
+      last = error;
+      if (attempt === FETCH_ATTEMPTS - 1) {
+        break;
+      }
+    }
+  }
+  const message = last instanceof Error ? last.message : "NESO request failed";
+  throw new FatalError(message);
+}
+
+export function tecQuarantineMessage(reason: string): string {
+  const detail = reason.replace(/\s+/g, " ").trim().slice(0, 180);
+  if (detail.length === 0) {
+    return "NESO TEC file kept the previous release";
+  }
+  return `NESO TEC file kept the previous release: ${detail}`;
 }
 
 export function tecBlobReleaseId(document: Omit<TecReleaseDocument, "bytes"> & { bytes: number }): string {
@@ -107,8 +196,9 @@ export type TecFetchResult = TecStepStatus & {
 
 export async function fetchTecRegister(now: Date, attempt: number, gapMs = NESO_MIN_GAP_MS): Promise<TecFetchResult> {
   try {
-    await paceNeso(gapMs, now.getTime());
-    const listed = JSON.parse(await fetchText(TEC_PACKAGE_URL)) as { result?: { resources?: NesoResource[] } };
+    const listed = JSON.parse(await fetchText(TEC_PACKAGE_URL, gapMs, now.getTime())) as {
+      result?: { resources?: NesoResource[] };
+    };
     const resources = listed.result?.resources ?? [];
     const selected = selectNesoResource(resources, TEC_RESOURCE_NAME);
     if (!selected) {
@@ -118,8 +208,7 @@ export async function fetchTecRegister(now: Date, attempt: number, gapMs = NESO_
     if (!issued || !selected.url.startsWith("https://api.neso.energy/")) {
       throw new FatalError("NESO TEC resource is missing a publication time");
     }
-    await paceNeso(gapMs);
-    const csv = await fetchText(selected.url);
+    const csv = await fetchText(selected.url, gapMs);
     const hash = sha256Text(csv);
     const hex = hash.slice("sha256:".length);
     const meta: FetchMeta = { source_url: selected.url, issued_at: issued, resource_name: selected.name };
@@ -194,7 +283,7 @@ async function prepare(hash: string, now: Date, rawText?: string, carriedMeta?: 
   });
   if (!parsed.ok) {
     await quarantine(now, hex, loaded.body);
-    throw new FatalError("NESO TEC file kept the previous release");
+    throw new FatalError(tecQuarantineMessage(parsed.reason));
   }
   const document: TecReleaseDocument = {
     catalogue_schema_version: 1,

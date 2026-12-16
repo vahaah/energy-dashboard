@@ -5,7 +5,7 @@ import { PipelineBoard } from "@/components/pipeline/pipeline-board";
 import type { PipelineFigures, PipelineTableRow } from "@/lib/pipeline/model";
 import { pipelinePreview, type PipelinePreview } from "@/lib/pipeline/preview";
 
-function subscribe(): () => void {
+function subscribePreview(): () => void {
   return () => {};
 }
 
@@ -32,7 +32,7 @@ export function PipelineFrame({
   pagedRows?: PipelineTableRow[] | null;
   facets?: { technologies: string[]; nations: string[]; total: number; pages: number } | null;
 }) {
-  const preview = useSyncExternalStore(subscribe, previewFromLocation, previewOnServer);
+  const preview = useSyncExternalStore(subscribePreview, previewFromLocation, previewOnServer);
   return (
     <PipelineBoard
       figures={figures}
