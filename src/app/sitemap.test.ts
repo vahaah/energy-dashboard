@@ -52,18 +52,23 @@ describe("sitemap", () => {
       "https://grid.vahaah.com/privacy",
       "https://grid.vahaah.com/terms",
       "https://grid.vahaah.com/data-sources",
+      "https://grid.vahaah.com/system/warnings",
+      "https://grid.vahaah.com/explained/grid-margin-notices",
     ];
     expect(urls.slice(0, pages.length)).toEqual(pages);
     const assetCount = loadAssetCatalogue().rows.filter(assetDetailIndexable).length;
     const projectCount = loadProjectCatalogue().projects.filter(projectDetailIndexable).length;
-    const assetUrls = urls.slice(pages.length, pages.length + assetCount);
-    const projectUrls = urls.slice(pages.length + assetCount);
+    const warningDayCount = urls.filter((url) => /\/system\/warnings\/\d{4}-\d{2}-\d{2}$/.test(url)).length;
+    const pageCount = SITEMAP_PATHS.length + warningDayCount;
+    const assetUrls = urls.slice(pageCount, pageCount + assetCount);
+    const projectUrls = urls.slice(pageCount + assetCount);
+    expect(warningDayCount).toBeGreaterThan(0);
     expect(assetUrls).toHaveLength(assetCount);
     expect(projectUrls).toHaveLength(projectCount);
     expect(assetUrls.every((url) => /^https:\/\/grid\.vahaah\.com\/assets\/ast_[a-f0-9]{16}\/[a-z0-9-]+$/.test(url))).toBe(true);
     expect(projectUrls.every((url) => /^https:\/\/grid\.vahaah\.com\/projects\/epj_[a-f0-9]{16}\/[a-z0-9-]+$/.test(url))).toBe(true);
     expect(SITEMAP_PATHS.length).toBeGreaterThanOrEqual(8);
-    expect(urls.length).toBe(SITEMAP_PATHS.length + assetCount + projectCount);
+    expect(urls.length).toBe(SITEMAP_PATHS.length + warningDayCount + assetCount + projectCount);
     expect(urls).not.toContain("https://grid.vahaah.com/llms.txt");
     expect(generateSitemaps().map((item) => item.id)).toEqual(["pages", "assets", "projects"]);
     const assets = await sitemap({ id: "assets" });
