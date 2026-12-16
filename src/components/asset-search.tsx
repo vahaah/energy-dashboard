@@ -52,13 +52,22 @@ function buttonShown(button: HTMLButtonElement | null): boolean {
 
 export function AssetSearchButton() {
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const hintRef = useRef<HTMLSpanElement>(null);
   const open = useSyncExternalStore(subscribeDialog, () => dialogOpen, () => false);
+
+  useEffect(() => {
+    const platform = navigator.platform || "";
+    const apple = /Mac|iPhone|iPad/.test(platform) || navigator.userAgent.includes("Mac");
+    if (hintRef.current) {
+      hintRef.current.textContent = apple ? "⌘K" : "Ctrl K";
+    }
+  }, []);
 
   return (
     <button
       ref={buttonRef}
       type="button"
-      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-gray-alpha-400 bg-background-100 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none"
+      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-0 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none min-[1024px]:px-3"
       aria-label="Search"
       aria-keyshortcuts="Control+K Meta+K"
       aria-haspopup="dialog"
@@ -66,6 +75,10 @@ export function AssetSearchButton() {
       onClick={() => showDialog(buttonRef.current)}
     >
       <Search className="size-4" aria-hidden="true" />
+      <span className="hidden text-label-13 min-[1024px]:inline">Search</span>
+      <span ref={hintRef} className="hidden text-label-12 text-gray-900 min-[1024px]:inline">
+        Ctrl K
+      </span>
     </button>
   );
 }

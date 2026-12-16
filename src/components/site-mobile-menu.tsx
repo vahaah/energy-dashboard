@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { matchingNavHref, visibleSections } from "@/lib/site-nav";
@@ -63,7 +63,6 @@ export function SiteMobileMenu({
   pathname: string;
   onClose: (restoreFocus: boolean) => void;
 }) {
-  const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const sections = visibleSections();
@@ -115,11 +114,22 @@ export function SiteMobileMenu({
         first.focus();
       }
     };
+    const onPointer = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node) || dialog.contains(target)) {
+        return;
+      }
+      if (target instanceof Element && target.closest("[data-site-menu-toggle]")) {
+        return;
+      }
+      onCloseRef.current(false);
+    };
     document.addEventListener("keydown", onKey);
-    const close = dialog.querySelector<HTMLElement>("[data-menu-close]");
-    (close ?? tabbable(dialog)[0])?.focus();
+    document.addEventListener("mousedown", onPointer);
+    dialog.querySelector<HTMLElement>("a[href]")?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
       release();
     };
   }, [open]);
@@ -134,58 +144,47 @@ export function SiteMobileMenu({
       id="site-menu"
       role="dialog"
       aria-modal="true"
-      aria-labelledby={titleId}
+      aria-label="Site menu"
+      tabIndex={-1}
       className="fixed inset-x-0 bottom-0 z-30 overflow-y-auto border-t border-gray-alpha-400 bg-background-100"
       style={{ top: "var(--site-header-height, 4rem)" }}
     >
-      <div className="mx-auto w-full max-w-[1200px] px-[var(--card-pad)] pt-4 pb-8">
-        <div className="flex items-center justify-between gap-3">
-          <p id={titleId} className="text-heading-16 text-gray-1000">
-            Site menu
-          </p>
-          <button
-            type="button"
-            data-menu-close
-            className="inline-flex min-h-11 items-center rounded-md border border-gray-alpha-400 bg-background-100 px-3 text-label-13 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none"
-            onClick={() => onClose(true)}
-          >
-            Close
-          </button>
-        </div>
-        <nav aria-label="Primary" className="mt-2">
-          {sections.map((section) => (
-            <div key={section.id} className="border-t border-gray-alpha-400 py-2">
-              <p id={`site-menu-${section.id}`} className="px-1 pt-2 text-label-12 text-gray-900">
-                {section.label}
-              </p>
-              <ul aria-labelledby={`site-menu-${section.id}`}>
-                {section.items.map((item) => {
-                  const itemCurrent = item.href === current;
-                  return (
-                    <li key={item.href}>
-                      {item.dividerBefore ? (
-                        <p className="px-1 pt-3 text-label-12 text-gray-900">{item.dividerBefore}</p>
-                      ) : null}
-                      <Link
-                        href={item.href}
-                        aria-current={itemCurrent ? "page" : undefined}
-                        className={`flex min-h-11 items-center rounded-sm px-1 text-label-13 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none ${
-                          itemCurrent
-                            ? "font-medium text-gray-1000 underline decoration-gray-alpha-400 underline-offset-4"
-                            : "text-gray-900 hover:text-gray-1000"
-                        }`}
-                        onClick={() => onClose(false)}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </nav>
-      </div>
+      <nav aria-label="Primary" className="mx-auto grid w-full max-w-[1200px] gap-x-8 px-[var(--card-pad)] pt-2 pb-8 sm:grid-cols-2">
+        {sections.map((section) => (
+          <section key={section.id} aria-labelledby={`site-menu-${section.id}`}>
+            <p id={`site-menu-${section.id}`} className="mt-6 mb-1 text-xs font-medium tracking-wide text-gray-900 uppercase">
+              {section.shortLabel}
+            </p>
+            {section.label === section.shortLabel ? null : (
+              <p className="mb-1 text-xs text-gray-900">{section.label}</p>
+            )}
+            <ul>
+              {section.items.map((item) => {
+                const itemCurrent = item.href === current;
+                return (
+                  <li key={item.href}>
+                    {item.dividerBefore ? (
+                      <p className="mt-3 mb-1 pl-4 text-xs font-medium tracking-wide text-gray-900 uppercase">
+                        {item.dividerBefore}
+                      </p>
+                    ) : null}
+                    <Link
+                      href={item.href}
+                      aria-current={itemCurrent ? "page" : undefined}
+                      className={`flex min-h-11 items-center border-l-2 text-[15px] text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none sm:text-base ${
+                        item.dividerBefore ? "pr-3 pl-4" : "px-3"
+                      } ${itemCurrent ? "border-gray-1000 font-medium" : "border-transparent"}`}
+                      onClick={() => onClose(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </nav>
     </div>,
     document.body,
   );

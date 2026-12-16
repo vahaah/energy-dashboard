@@ -19,7 +19,7 @@ describe("primary nav", () => {
     expect(home.indexOf(">Prices<")).toBeLessThan(home.indexOf(">Reliability<"));
     expect(home.indexOf(">Reliability<")).toBeLessThan(home.indexOf(">Explain<"));
     expect(home.indexOf(">Explain<")).toBeLessThan(home.indexOf(">Data<"));
-    expect(home).not.toContain('aria-current="true"');
+    expect(home).not.toContain('aria-current="page"');
     expect(home).not.toContain('href="/system/constraints"');
     expect(home).not.toContain('href="/system/storage"');
     expect(home).not.toContain('href="/system/generation"');
@@ -28,13 +28,15 @@ describe("primary nav", () => {
     expect(home).not.toContain("flex-wrap");
 
     const directory = renderToStaticMarkup(<SitePrimaryNav pathname="/directory/identifiers" idPrefix="test" />);
-    expect(directory).toMatch(/<button[^>]*aria-current="true"[^>]*>Data/);
-    expect(directory.match(/aria-current="true"/g)?.length).toBe(1);
+    expect(directory).toMatch(/<button[^>]*aria-current="page"[^>]*>Data/);
+    expect(directory).toContain("decoration-2");
+    expect(directory).toContain("underline-offset-[6px]");
+    expect(directory.match(/aria-current="page"/g)?.length).toBe(1);
 
     const storage = renderToStaticMarkup(<SitePrimaryNav pathname="/system/storage" idPrefix="test" />);
-    expect(storage).toMatch(/<button[^>]*aria-current="true"[^>]*>System/);
-    expect(storage.match(/aria-current="true"/g)?.length).toBe(1);
-    expect(storage).not.toMatch(/aria-current="true"[^>]*>Projects/);
+    expect(storage).toMatch(/<button[^>]*aria-current="page"[^>]*>System/);
+    expect(storage.match(/aria-current="page"/g)?.length).toBe(1);
+    expect(storage).not.toMatch(/aria-current="page"[^>]*>Projects/);
   });
 
   it("exposes a keyboard menu button when a system route is rendered", () => {
@@ -47,9 +49,13 @@ describe("primary nav", () => {
     expect(source).toContain("ChevronDown");
     expect(source).toContain("flex-nowrap");
     const topBar = readFileSync(resolve(import.meta.dirname, "./site-top-bar.tsx"), "utf8");
-    expect(topBar).toContain('aria-label="Menu"');
-    expect(topBar).toContain("lg:hidden");
-    expect(topBar).toContain("hidden min-w-0 flex-1 lg:block");
+    expect(topBar).toContain('aria-haspopup="dialog"');
+    expect(topBar).toContain("min-[800px]:hidden");
+    expect(topBar).toContain("hidden min-w-0 flex-1 min-[800px]:block");
+    expect(topBar).toContain("data-site-menu-toggle");
+    expect(topBar).toMatch(/\n\s+Menu\n/);
+    expect(topBar).toContain("flex-nowrap");
+    expect(topBar).toContain("h-16");
     expect(topBar).not.toContain("overflow-x-auto");
     expect(hereLabel("/gas", "Gas")).toBe("Gas");
     expect(hereLabel("/", "Today")).toBeNull();

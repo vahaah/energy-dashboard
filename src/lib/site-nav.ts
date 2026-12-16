@@ -12,7 +12,7 @@ export type NavSection = {
   id: string;
   /** Full name in menus, breadcrumbs, the footer and the sub-nav. */
   label: string;
-  /** Header button. Short enough that six of them fit at 1024px. */
+  /** Header button and menu group name. The long `label` is the heading under this trigger. */
   shortLabel: string;
   items: NavItem[];
 };

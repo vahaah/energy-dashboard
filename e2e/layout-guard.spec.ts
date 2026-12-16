@@ -587,7 +587,7 @@ for (const theme of THEMES) {
             `document.scrollingElement.scrollWidth ${scrollWidth}px at ${viewport.width}px`,
           ).toBeLessThanOrEqual(viewport.width);
         }
-        if (viewport.width < 1024) {
+        if (viewport.width < 800) {
           await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
           await expect(page.getByRole("navigation", { name: "Primary" })).toBeHidden();
         } else {

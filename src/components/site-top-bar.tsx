@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import { AssetSearchButton, AssetSearchDialogHost } from "@/components/asset-search";
 import { GridMark } from "@/components/grid-mark";
 import { SiteMobileMenu } from "@/components/site-mobile-menu";
@@ -12,7 +12,7 @@ import { CARD_PAD_X } from "@/components/ui/card";
 import { hereLabel } from "@/lib/site-nav";
 
 const CONTROL_CLASS =
-  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-gray-alpha-400 bg-background-100 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none";
+  "inline-flex h-11 min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-3 text-label-13 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none";
 
 export function SiteTopBar({
   idPrefix,
@@ -66,29 +66,34 @@ export function SiteTopBar({
         {skipLabel}
       </a>
       <div className={`mx-auto max-w-[1200px] ${CARD_PAD_X}`}>
-        <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 py-2 lg:flex-nowrap lg:py-0">
-          <Link href="/" className="flex h-11 shrink-0 items-center gap-2 rounded-sm text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none">
-            <GridMark />
-            <span className="text-heading-16">Grid</span>
-          </Link>
-          {here ? <p className="min-w-0 flex-1 truncate text-label-13 text-gray-900 lg:hidden">{here}</p> : null}
-          <div className="hidden min-w-0 flex-1 lg:block">
+        <div className="flex h-16 flex-nowrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link href="/" className="flex h-11 shrink-0 items-center gap-2 rounded-sm text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none">
+              <GridMark />
+              <span className="text-heading-16">Grid</span>
+            </Link>
+            {here ? (
+              <p className="min-w-0 truncate text-label-13 text-gray-900 min-[800px]:hidden">{here}</p>
+            ) : null}
+          </div>
+          <div className="hidden min-w-0 flex-1 min-[800px]:block">
             <ConnectedSitePrimaryNav idPrefix={`${idPrefix}-desktop`} />
           </div>
-          <div className="ml-auto flex w-full max-w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+          <div className="flex shrink-0 items-center gap-2">
             <AssetSearchButton />
             {trailing}
             <button
               ref={menuButtonRef}
               type="button"
-              className={`${CONTROL_CLASS} lg:hidden`}
-              aria-label="Menu"
+              data-site-menu-toggle
+              className={`${CONTROL_CLASS} min-[800px]:hidden`}
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
               aria-controls="site-menu"
               onClick={() => setMenuPath((current) => (current === pathname ? null : pathname))}
             >
-              {menuOpen ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
+              <Menu className="size-4" aria-hidden="true" />
+              Menu
             </button>
           </div>
         </div>

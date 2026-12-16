@@ -244,10 +244,10 @@ function SiteNavMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={id}
-        aria-current={current ? "true" : undefined}
+        aria-current={current ? "page" : undefined}
         className={`${LINK_CLASS} ${
           current
-            ? "font-medium text-gray-1000 underline decoration-gray-alpha-400 underline-offset-4"
+            ? "font-medium text-gray-1000 underline decoration-2 decoration-gray-1000 underline-offset-[6px]"
             : "text-gray-900 hover:text-gray-1000"
         }`}
         onClick={() => (open ? onClose() : onOpen())}
@@ -300,15 +300,16 @@ function NavMenuPanel({
       id={id}
       role="menu"
       aria-label={label}
-      className="fixed z-30 min-w-48 max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border border-gray-alpha-400 bg-background-100 py-1"
+      className="fixed z-30 min-w-48 max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border border-gray-alpha-400 bg-background-100 py-2"
       style={{ visibility: "hidden" }}
     >
+      <p className="px-3 pt-1 pb-1 text-xs font-medium text-gray-900">{label}</p>
       {items.map((item, itemIndex) => {
         const itemCurrent = item.href === currentHref;
         return (
           <div key={item.id}>
             {item.dividerBefore ? (
-              <p className="border-t border-gray-alpha-400 px-3 pt-2 pb-1 text-label-12 text-gray-900">
+              <p className="pt-3 pr-3 pb-1 pl-6 text-xs font-medium tracking-wide text-gray-900 uppercase">
                 {item.dividerBefore}
               </p>
             ) : null}
@@ -320,11 +321,9 @@ function NavMenuPanel({
               }}
               aria-current={itemCurrent ? "page" : undefined}
               tabIndex={itemIndex === index ? 0 : -1}
-              className={`flex min-h-11 items-center px-3 text-label-13 break-words focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none ${
-                itemCurrent
-                  ? "font-medium text-gray-1000 underline decoration-gray-alpha-400 underline-offset-4"
-                  : "text-gray-900 hover:text-gray-1000"
-              }`}
+              className={`flex min-h-11 items-center border-l-2 text-[15px] break-words text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none ${
+                item.dividerBefore ? "pr-3 pl-6" : "px-3"
+              } ${itemCurrent ? "border-gray-1000 font-medium" : "border-transparent"}`}
               onClick={onClose}
               onKeyDown={(event) => onKeyDown(event, "item")}
             >

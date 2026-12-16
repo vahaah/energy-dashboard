@@ -29,7 +29,7 @@ export function SiteSectionNav({ path }: { path: string | null }) {
                 aria-current={itemCurrent ? "page" : undefined}
                 className={`${LINK_CLASS} ${
                   itemCurrent
-                    ? "font-medium text-gray-1000 underline decoration-gray-alpha-400 underline-offset-4"
+                    ? "font-medium text-gray-1000 underline decoration-2 decoration-gray-1000 underline-offset-[6px]"
                     : "text-gray-900 hover:text-gray-1000"
                 }`}
               >
