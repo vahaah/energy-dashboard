@@ -38,6 +38,8 @@ export const EIA_BACKFILL_CRON_UTC_HOUR = 0;
 export const EIA_SOURCE_CREDIT = "Source: U.S. Energy Information Administration";
 /** EIA v2 often answers after the 12s default. Three attempts stay inside the step. */
 export const EIA_FETCH_TIMEOUT_MS = 25_000;
+/** Akamai on api.eia.gov rejects a bare Node User-Agent with HTTP 403. */
+export const EIA_USER_AGENT = "GridEnergyDashboard/1.0 (+https://grid.vahaah.com)";
 
 export function eiaApiKeyFromEnv(value: string | undefined): string | null {
   if (!value || value === "DEMO_KEY") {
@@ -86,7 +88,7 @@ export async function fetchEiaRange(
     EIA_COMMODITIES.map(async ({ series, commodity, unit, currency }) => {
       const json = await fetchJson<{ response?: { data?: EIAPriceData[] } }>(
         buildEiaSeriesUrl(series, apiKey, start, end),
-        { timeoutMs: EIA_FETCH_TIMEOUT_MS }
+        { timeoutMs: EIA_FETCH_TIMEOUT_MS, headers: { "User-Agent": EIA_USER_AGENT } }
       );
       const rows: PriceRow[] = [];
       for (const row of json.response?.data ?? []) {

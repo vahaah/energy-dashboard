@@ -9,6 +9,7 @@ import {
   EIA_COMMODITIES,
   EIA_CRON_LOOKBACK_DAYS,
   EIA_FETCH_TIMEOUT_MS,
+  EIA_USER_AGENT,
   eiaApiKeyFromEnv,
   eiaCronLookbackDays,
   eiaCronWindow,
@@ -276,5 +277,26 @@ describe("EIA fetch", () => {
     for (const count of attempts.values()) {
       expect(count).toBe(2);
     }
+  });
+
+  it("sends an identifying User-Agent on every EIA series request", async () => {
+    const agents: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        const headers = new Headers(init?.headers);
+        agents.push(headers.get("user-agent") ?? "");
+        return new Response(
+          JSON.stringify({ response: { data: [{ period: "2026-12-14", value: 70.5 }] } }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }),
+    );
+
+    await fetchEiaRange("unit-test-key", "2026-12-01", "2026-12-14");
+
+    expect(EIA_USER_AGENT).toBe("GridEnergyDashboard/1.0 (+https://grid.vahaah.com)");
+    expect(agents).toHaveLength(3);
+    expect(agents.every((agent) => agent === EIA_USER_AGENT)).toBe(true);
   });
 });
