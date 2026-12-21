@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { DataState } from "@/lib/data-state";
 import {
   POSTCODE_LATEST_PATH,
+  hasPostcodeBlobStore,
   parsePostcodePointer,
   postcodeShardPath,
   postcodeStore,
@@ -200,11 +201,12 @@ export function blobPostcodeReader(store: PostcodeObjectStore = postcodeStore())
 }
 
 /**
- * Lookup source. A deploy with `BLOB_READ_WRITE_TOKEN` reads Blob.
- * Tests, CI, and local builds leave the token unset and use the fixture.
+ * Lookup source. A deploy with the private directory store reads Blob.
+ * The public tiles token is not this store. Tests, CI, and local builds leave
+ * both directory variables unset and use the fixture.
  */
 export function getPostcodeReader(): PostcodeReader {
-  if (process.env.BLOB_READ_WRITE_TOKEN && !process.env.VITEST) {
+  if (hasPostcodeBlobStore() && !process.env.VITEST) {
     return blobPostcodeReader();
   }
   return fixturePostcodeReader();

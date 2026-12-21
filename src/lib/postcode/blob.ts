@@ -33,6 +33,26 @@ const MUTABLE_CACHE_SECONDS = 60;
 /** The lookup is not a public download of the ONS file. The API is the read path. */
 export const POSTCODE_BLOB_ACCESS = "private" as const;
 
+/** The tiles store is public and rejects private blobs. This store is private. */
+export const POSTCODE_BLOB_STORE_ENV = "DIRECTORY_BLOB_STORE_ID";
+export const POSTCODE_BLOB_TOKEN_ENV = "DIRECTORY_BLOB_READ_WRITE_TOKEN";
+
+export function postcodeBlobCommand(): { token?: string; storeId?: string } | null {
+  const token = process.env[POSTCODE_BLOB_TOKEN_ENV]?.trim();
+  if (token) {
+    return { token };
+  }
+  const storeId = process.env[POSTCODE_BLOB_STORE_ENV]?.trim();
+  if (storeId) {
+    return { storeId };
+  }
+  return null;
+}
+
+export function hasPostcodeBlobStore(): boolean {
+  return postcodeBlobCommand() != null;
+}
+
 export function postcodeBlobWriteOptions(options: PostcodePutOptions): {
   access: typeof POSTCODE_BLOB_ACCESS;
   addRandomSuffix: false;
@@ -109,14 +129,27 @@ export class MemoryPostcodeStore implements PostcodeObjectStore {
   }
 }
 
-class VercelPostcodeStore implements PostcodeObjectStore {
+export class VercelPostcodeStore implements PostcodeObjectStore {
   async put(pathname: string, body: string, options: PostcodePutOptions): Promise<void> {
-    await put(pathname, body, postcodeBlobWriteOptions(options));
+    const auth = postcodeBlobCommand();
+    if (!auth) {
+      throw new Error("postcode blob store is not set");
+    }
+    await put(pathname, body, { ...postcodeBlobWriteOptions(options), ...auth });
   }
 
   async get(pathname: string): Promise<PostcodeStoredObject | null> {
+    const auth = postcodeBlobCommand();
+    if (!auth) {
+      return null;
+    }
     return readBlobResponse(() =>
-      get(pathname, { access: POSTCODE_BLOB_ACCESS, useCache: true, abortSignal: blobReadSignal() }),
+      get(pathname, {
+        access: POSTCODE_BLOB_ACCESS,
+        useCache: true,
+        abortSignal: blobReadSignal(),
+        ...auth,
+      }),
     );
   }
 }
@@ -141,7 +174,7 @@ export function postcodeStore(): PostcodeObjectStore {
   if (override) {
     return override;
   }
-  if (process.env.VITEST || !process.env.BLOB_READ_WRITE_TOKEN) {
+  if (process.env.VITEST || !postcodeBlobCommand()) {
     return disabledStore;
   }
   production ??= new VercelPostcodeStore();

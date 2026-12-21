@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { get, put, type GetBlobResult } from "@vercel/blob";
 import { POST } from "@/app/api/v1/postcode/route";
 import { API_ERROR_SOURCE_UNAVAILABLE } from "@/lib/api/errors";
 import { sha256Prefixed } from "@/lib/catalogue/canonical";
@@ -18,6 +19,9 @@ import {
 import { areaAnalyticsEvent, type AreaAnalyticsEvent } from "@/lib/postcode/analytics";
 import {
   MemoryPostcodeStore,
+  POSTCODE_BLOB_ACCESS,
+  VercelPostcodeStore,
+  postcodeImmutablePut,
   postcodeShardPath,
   setPostcodeStoreForTests,
   type PostcodeObjectStore,
@@ -33,10 +37,76 @@ import { indexFeatures, locate, type GeoJsonFeatureCollection } from "@/lib/post
 import { readRegionalIntensity, resetRegionalIntensityForTests } from "@/lib/postcode/intensity";
 import { indexCarbonRegions, indexDnoAreas } from "@/lib/postcode/layers";
 import { publishPostcodeRelease } from "@/lib/postcode/publish";
-import { blobPostcodeReader, resetPostcodeReaderForTests, type PostcodeReader } from "@/lib/postcode/reader";
+import {
+  blobPostcodeReader,
+  getPostcodeReader,
+  resetPostcodeReaderForTests,
+  type PostcodeReader,
+} from "@/lib/postcode/reader";
 import { resolvePostcode, type PostcodeFoundBody, type PostcodeResolveResult } from "@/lib/postcode/resolve";
 import type { PostcodeRow } from "@/lib/postcode/rows";
 import { resetRedisClient, type RedisCommands } from "@/lib/redis-cache";
+
+vi.mock("@vercel/blob", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@vercel/blob")>();
+  return {
+    ...actual,
+    get: vi.fn(),
+    put: vi.fn(),
+  };
+});
+
+const blobGet = vi.mocked(get);
+const blobPut = vi.mocked(put);
+
+const POSTCODE_ENV_KEYS = [
+  "BLOB_READ_WRITE_TOKEN",
+  "DIRECTORY_BLOB_STORE_ID",
+  "DIRECTORY_BLOB_READ_WRITE_TOKEN",
+  "VITEST",
+] as const;
+
+const savedPostcodeEnv: Partial<Record<(typeof POSTCODE_ENV_KEYS)[number], string | undefined>> = {};
+
+function snapshotPostcodeEnv(): void {
+  for (const key of POSTCODE_ENV_KEYS) {
+    savedPostcodeEnv[key] = process.env[key];
+  }
+}
+
+function restorePostcodeEnv(): void {
+  for (const key of POSTCODE_ENV_KEYS) {
+    const value = savedPostcodeEnv[key];
+    if (value === undefined) {
+      delete process.env[key];
+    } else {
+      process.env[key] = value;
+    }
+  }
+}
+
+function okBlob(body: string): GetBlobResult {
+  const stream = new Response(body).body;
+  if (!stream) {
+    throw new Error("missing blob stream");
+  }
+  return {
+    statusCode: 200,
+    stream,
+    headers: new Headers(),
+    blob: {
+      url: "https://example.private.blob.vercel-storage.com/releases/postcodes/latest.json",
+      downloadUrl: "https://example.private.blob.vercel-storage.com/releases/postcodes/latest.json?download=1",
+      pathname: "releases/postcodes/latest.json",
+      contentType: "application/json",
+      contentDisposition: "",
+      cacheControl: "private, max-age=60",
+      size: Buffer.byteLength(body),
+      uploadedAt: new Date("2026-10-20T12:00:00.000Z"),
+      etag: "etag",
+    },
+  };
+}
 
 const INWARD = ["1AA", "1HQ", "7AA", "2HQ", "1BN", "0AA"];
 const COMPACT = ["SW1A1AA", "SY11HQ", "SY107AA", "CH12HQ", "TD151BN", "W1A0AA"];
@@ -113,11 +183,16 @@ function containsPostcode(value: unknown): boolean {
   return [...INWARD, ...COMPACT, ...SPACED].some((token) => text.includes(token));
 }
 
+snapshotPostcodeEnv();
+
 afterEach(() => {
   resetRegionalIntensityForTests();
   resetRedisClient();
   resetPostcodeReaderForTests();
   setPostcodeStoreForTests(null);
+  restorePostcodeEnv();
+  blobGet.mockReset();
+  blobPut.mockReset();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -521,7 +596,117 @@ describe("resolver", () => {
   });
 });
 
+describe("private blob store", () => {
+  it("passes the private store credentials and private access to put and get", async () => {
+    blobPut.mockResolvedValue({
+      url: "https://example.private.blob.vercel-storage.com/releases/postcodes/latest.json",
+      downloadUrl: "https://example.private.blob.vercel-storage.com/releases/postcodes/latest.json?download=1",
+      pathname: "releases/postcodes/latest.json",
+      contentType: "application/json",
+      contentDisposition: "",
+      etag: "etag",
+    });
+    blobGet.mockImplementation(async () =>
+      okBlob('{"release_id":"rel-1","generated_at":"2026-10-20T12:00:00.000Z"}'),
+    );
+
+    process.env.DIRECTORY_BLOB_READ_WRITE_TOKEN = "private-directory-token";
+    delete process.env.DIRECTORY_BLOB_STORE_ID;
+    const tokenStore = new VercelPostcodeStore();
+    await tokenStore.put("releases/postcodes/latest.json", "{}", postcodeImmutablePut());
+    await tokenStore.get("releases/postcodes/latest.json");
+    expect(blobPut).toHaveBeenCalledWith(
+      "releases/postcodes/latest.json",
+      "{}",
+      expect.objectContaining({ access: POSTCODE_BLOB_ACCESS, token: "private-directory-token" }),
+    );
+    expect(blobGet).toHaveBeenCalledWith(
+      "releases/postcodes/latest.json",
+      expect.objectContaining({ access: "private", token: "private-directory-token" }),
+    );
+    expect(POSTCODE_BLOB_ACCESS).toBe("private");
+
+    blobPut.mockClear();
+    blobGet.mockClear();
+    delete process.env.DIRECTORY_BLOB_READ_WRITE_TOKEN;
+    process.env.DIRECTORY_BLOB_STORE_ID = "store_grid_directory";
+    const oidcStore = new VercelPostcodeStore();
+    await oidcStore.put("releases/postcodes/latest.json", "{}", postcodeImmutablePut());
+    await oidcStore.get("releases/postcodes/latest.json");
+    expect(blobPut).toHaveBeenCalledWith(
+      "releases/postcodes/latest.json",
+      "{}",
+      expect.objectContaining({ access: "private", storeId: "store_grid_directory" }),
+    );
+    expect(blobGet).toHaveBeenCalledWith(
+      "releases/postcodes/latest.json",
+      expect.objectContaining({ access: "private", storeId: "store_grid_directory" }),
+    );
+    expect(blobPut.mock.calls[0]?.[2]).not.toHaveProperty("token");
+    expect(readFileSync(resolve(process.cwd(), "src/lib/postcode/blob.ts"), "utf8")).not.toContain('access: "public"');
+  });
+
+  it("does not select the Blob reader when only the public tiles token is set", async () => {
+    delete process.env.VITEST;
+    delete process.env.DIRECTORY_BLOB_STORE_ID;
+    delete process.env.DIRECTORY_BLOB_READ_WRITE_TOKEN;
+    process.env.BLOB_READ_WRITE_TOKEN = "public-tiles-token";
+    const lookup = await getPostcodeReader().lookup("SW1A1AA");
+    expect(lookup).toMatchObject({ available: true, row: { la: { name: "Westminster" } } });
+    expect(blobGet).not.toHaveBeenCalled();
+  });
+
+  it("selects the Blob reader when the private store id or token is set", async () => {
+    delete process.env.VITEST;
+    delete process.env.BLOB_READ_WRITE_TOKEN;
+    blobGet.mockResolvedValue(null);
+
+    process.env.DIRECTORY_BLOB_STORE_ID = "store_grid_directory";
+    delete process.env.DIRECTORY_BLOB_READ_WRITE_TOKEN;
+    expect(await getPostcodeReader().lookup("SW1A1AA")).toEqual({ available: false });
+    expect(blobGet).toHaveBeenCalled();
+
+    blobGet.mockClear();
+    delete process.env.DIRECTORY_BLOB_STORE_ID;
+    process.env.DIRECTORY_BLOB_READ_WRITE_TOKEN = "private-directory-token";
+    expect(await getPostcodeReader().lookup("SW1A1AA")).toEqual({ available: false });
+    expect(blobGet).toHaveBeenCalled();
+  });
+});
+
 describe("blob reader", () => {
+  it("returns 503 when the pointer read throws", async () => {
+    const throwing: PostcodeObjectStore = {
+      async put() {
+        throw new Error("unused");
+      },
+      async get() {
+        throw new Error("pointer down");
+      },
+    };
+    const result = await resolvePostcode("SW1A 1AA", { reader: blobPostcodeReader(throwing) });
+    expect(result).toEqual({ http: 503, analytics: null, body: { error: API_ERROR_SOURCE_UNAVAILABLE } });
+  });
+
+  it("returns found after a release is published", async () => {
+    const store = new MemoryPostcodeStore();
+    const row: PostcodeRow = {
+      la: { code: "E09000033", name: "Westminster" },
+      dno: { id: "ukpn-london", name: "London" },
+      ci: { id: 13, name: "London" },
+      terminated: false,
+    };
+    await publishPostcodeRelease(store, "rel-found", new Map([["SW1A1AA", row]]), "2026-10-20T12:00:00.000Z");
+    const result = found(
+      await resolvePostcode("SW1A 1AA", {
+        reader: blobPostcodeReader(store),
+        intensity: async () => ({ state: null, reading: null }),
+      }),
+    );
+    expect(result.body.status).toBe("found");
+    expect(result.body.local_authority).toEqual({ code: "E09000033", name: "Westminster" });
+  });
+
   it("hashes the outward code and keeps the last shard when a read fails", async () => {
     const path = postcodeShardPath("ons-nspl:nspl:2026-09-01T11:08:22.000Z", "CH1");
     expect(path).not.toContain("CH1");
@@ -646,7 +831,10 @@ describe("postcode catalogue", () => {
     const script = resolve(process.cwd(), "scripts/catalogue/postcodes.ts");
     const source = readFileSync(script, "utf8");
     expect(source).not.toMatch(/console\.(log|info|error|warn)\([^)]*BLOB_READ_WRITE_TOKEN/);
+    expect(source).not.toMatch(/console\.(log|info|error|warn)\([^)]*DIRECTORY_BLOB_READ_WRITE_TOKEN/);
     expect(source).toContain("offline NSPL cache is missing");
+    const publicToken = "public-tiles-token-must-not-print";
+    const privateToken = "private-directory-token-must-not-print";
     const result = spawnSync(
       resolve(process.cwd(), "node_modules/.bin/tsx"),
       ["--tsconfig", resolve(process.cwd(), "tsconfig.json"), script, "--offline"],
@@ -654,6 +842,11 @@ describe("postcode catalogue", () => {
         cwd: dir,
         encoding: "utf8",
         timeout: 30_000,
+        env: {
+          ...process.env,
+          BLOB_READ_WRITE_TOKEN: publicToken,
+          DIRECTORY_BLOB_READ_WRITE_TOKEN: privateToken,
+        },
       },
     );
     rmSync(dir, { recursive: true, force: true });
@@ -662,5 +855,9 @@ describe("postcode catalogue", () => {
     expect(output).toContain("offline NSPL cache is missing");
     expect(output).not.toContain("arcgis.com");
     expect(output).not.toContain("https://");
+    expect(output).not.toContain(publicToken);
+    expect(output).not.toContain(privateToken);
+    expect(output).not.toContain("BLOB_READ_WRITE_TOKEN");
+    expect(output).not.toContain("DIRECTORY_BLOB_READ_WRITE_TOKEN");
   });
 });

@@ -6,8 +6,9 @@
  *
  * `--offline` reads data/catalogue/raw/nspl/, which is gitignored, and fails
  * if that cache is missing. It does not fall through to HTTP. The script
- * never prints a postcode or BLOB_READ_WRITE_TOKEN. Upload runs only when
- * the token is set.
+ * never prints a postcode, BLOB_READ_WRITE_TOKEN, or
+ * DIRECTORY_BLOB_READ_WRITE_TOKEN. Upload runs only when the private
+ * directory store is configured.
  */
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -16,7 +17,7 @@ import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { fetchBounded } from "../../src/lib/postcode/http";
 import { buildPostcodeLookup } from "../../src/lib/postcode/build";
-import { postcodeStore } from "../../src/lib/postcode/blob";
+import { hasPostcodeBlobStore, postcodeStore } from "../../src/lib/postcode/blob";
 import {
   NSPL_BYTES,
   NSPL_DOWNLOAD_URL,
@@ -40,11 +41,14 @@ const ITEM_URL = `https://www.arcgis.com/sharing/rest/content/items/${NSPL_ITEM_
 const DOWNLOAD_TIMEOUT_MS = 300_000;
 
 function redact(message: string): string {
-  const token = process.env.BLOB_READ_WRITE_TOKEN ?? "";
-  if (token.length === 0) {
-    return message;
+  let redacted = message;
+  for (const key of ["BLOB_READ_WRITE_TOKEN", "DIRECTORY_BLOB_READ_WRITE_TOKEN"] as const) {
+    const token = process.env[key] ?? "";
+    if (token.length > 0) {
+      redacted = redacted.split(token).join("[redacted]");
+    }
   }
-  return message.split(token).join("[redacted]");
+  return redacted;
 }
 
 function fail(message: string): never {
@@ -262,7 +266,7 @@ async function main(): Promise<void> {
     authorityNamesCsv: names,
     dno: indexDnoAreas(collection),
     ci: indexCarbonRegions(collection),
-    keepRows: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    keepRows: hasPostcodeBlobStore(),
   });
   const content = {
     ...NSPL_RELEASE_CONTENT,
@@ -275,7 +279,7 @@ async function main(): Promise<void> {
     extract_sha256: extractSha,
   };
   let uploaded = false;
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (hasPostcodeBlobStore()) {
     const releaseId = catalogueReleaseId(POSTCODE_DATASET_ID, edition.published_at, sha256Prefixed(content));
     await publishPostcodeRelease(postcodeStore(), releaseId, built.rows, new Date().toISOString());
     commitPostcodeEdition(resolve(process.cwd(), "data/catalogue"), content, edition.published_at);
