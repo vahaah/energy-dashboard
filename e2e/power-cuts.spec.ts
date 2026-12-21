@@ -25,6 +25,7 @@ test("opens each reporting operator page", async ({ page }) => {
   await page.goto("/power-cuts/uk-power-networks");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("UK Power Networks power cuts");
   await expect(page.locator("[data-operator-page=ukpn]")).toBeVisible();
+  await expect(page.getByText(/as of /i)).toBeVisible();
   await expect(page.getByRole("link", { name: "Official fault page" })).toBeVisible();
 
   await page.goto("/power-cuts/national-grid-electricity-distribution");

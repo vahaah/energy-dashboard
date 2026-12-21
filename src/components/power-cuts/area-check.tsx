@@ -6,7 +6,8 @@ import { Input } from "@ui-sdk/react/input";
 import { Absent } from "@/components/ui/absent";
 import { Quantity } from "@/components/ui/quantity";
 import { formatGrouped } from "@/lib/format/quantity";
-import { checkPowerCutsInArea, type AreaCheckResult, type AreaLookup } from "@/lib/power-cuts/check";
+import { checkPowerCutsInArea, type AreaCheckResult } from "@/lib/power-cuts/check";
+import { lookupArea } from "@/lib/power-cuts/lookup";
 import type { PowerCutsSnapshot } from "@/lib/power-cuts/schema";
 
 const FIELD =
@@ -15,26 +16,6 @@ const BUTTON =
   "inline-flex h-11 min-h-11 items-center justify-center rounded-lg bg-gray-1000 px-4 text-copy-14 text-background-100 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none disabled:opacity-40";
 const LINK =
   "inline-flex min-h-11 items-center text-blue-700 underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none";
-
-async function lookupArea(postcode: string): Promise<AreaLookup> {
-  try {
-    const response = await fetch("/api/v1/postcode", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ postcode }),
-    });
-    if (response.status === 503) {
-      return { status: "unavailable", dnoId: null };
-    }
-    const body = (await response.json()) as { status?: string; dno?: { id?: string } | null };
-    if (body.status === "found") {
-      return { status: "found", dnoId: body.dno?.id ?? null };
-    }
-    return { status: "not_found", dnoId: null };
-  } catch {
-    return { status: "unavailable", dnoId: null };
-  }
-}
 
 function Result({ result }: { result: AreaCheckResult }) {
   switch (result.status) {

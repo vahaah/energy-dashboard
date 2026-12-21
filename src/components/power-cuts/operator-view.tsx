@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Absent } from "@/components/ui/absent";
 import { Card, CARD_GRID_CLASS } from "@/components/ui/card";
+import { Freshness } from "@/components/ui/freshness";
 import { Quantity } from "@/components/ui/quantity";
 import { TableScroll } from "@/components/ui/table-scroll";
 import { PostcodeList } from "@/components/power-cuts/postcode-list";
@@ -26,6 +27,13 @@ export function OperatorView({
   return (
     <div className="flex min-w-0 flex-col gap-8" data-operator-page={page.operator}>
       <p className="max-w-3xl text-copy-16 text-gray-1000">{model.answer}</p>
+      <Freshness
+        state={model.freshness}
+        asOf={model.asOf}
+        asOfDateTime={model.asOfDateTime}
+        detail={model.freshnessDetail}
+        missingReason="This operator feed is not in this snapshot"
+      />
       <p className="max-w-3xl text-copy-14 text-gray-900">
         {model.name} covers {page.areas}. {POWER_CUTS_CALL_105}. 105 is free from a landline or a mobile.
       </p>

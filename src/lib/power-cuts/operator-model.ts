@@ -2,7 +2,15 @@ import { displayedPercents, largestRemainder } from "@/lib/display-rounding";
 import { formatGrouped } from "@/lib/format/quantity";
 import { areaName } from "@/lib/power-cuts/areas";
 import { NO_POWER_CUTS, operatorName } from "@/lib/power-cuts/copy";
-import { restorationLabel, sortIncidents, startedLabel, type ListedIncident } from "@/lib/power-cuts/model";
+import { formatLondon } from "@/lib/london-time";
+import {
+  POWER_CUTS_FRESH_MS,
+  restorationLabel,
+  sortIncidents,
+  startedLabel,
+  type ListedIncident,
+  type PowerCutsFreshness,
+} from "@/lib/power-cuts/model";
 import type { OfgemCiCml } from "@/lib/power-cuts/ofgem";
 import { operatorPage, type ReportingOperator } from "@/lib/power-cuts/operators";
 import type { Area, PowerCut, PowerCutsSnapshot, SourceReport } from "@/lib/power-cuts/schema";
@@ -22,6 +30,10 @@ export type OperatorPageModel = {
   name: string;
   reporting: boolean;
   sourceStatus: SourceReport["status"];
+  freshness: PowerCutsFreshness;
+  asOf: string | null;
+  asOfDateTime: string | null;
+  freshnessDetail: string | null;
   answer: string;
   incidents: number;
   customersOff: number | null;
@@ -38,6 +50,30 @@ export type OperatorPageModel = {
 
 function included(report: SourceReport): boolean {
   return report.status === "ok" || report.status === "stale";
+}
+
+export function operatorFreshness(
+  report: SourceReport,
+  snapshotFetchedAt: string,
+  now: Date,
+): { state: PowerCutsFreshness; asOf: string | null; asOfDateTime: string | null; detail: string | null } {
+  if (!included(report)) {
+    return { state: "missing", asOf: null, asOfDateTime: null, detail: null };
+  }
+  const stamp = report.fetchedAt ?? snapshotFetchedAt;
+  const fetched = new Date(stamp);
+  const asOfDateTime = Number.isNaN(fetched.getTime()) ? null : stamp;
+  const asOf = asOfDateTime ? formatLondon(fetched) : null;
+  const aged = asOfDateTime != null && now.getTime() - fetched.getTime() > POWER_CUTS_FRESH_MS;
+  if (report.status === "stale" || aged) {
+    return {
+      state: "stale",
+      asOf,
+      asOfDateTime,
+      detail: "This operator feed was not updated. The figures are from the last successful fetch.",
+    };
+  }
+  return { state: "current", asOf, asOfDateTime, detail: null };
 }
 
 function customersOf(incidents: readonly PowerCut[]): { total: number | null; partial: boolean } {
@@ -105,6 +141,7 @@ export function buildOperatorPageModel(
     ? counts.total
     : rows.reduce((sum, row) => sum + (row.customersShown ?? 0), 0);
   const name = operatorName(operator);
+  const freshness = operatorFreshness(report, snapshot.fetchedAt, now);
   let answer: string;
   if (!reporting) {
     answer = `${name}'s feed is not included on Grid.`;
@@ -123,6 +160,10 @@ export function buildOperatorPageModel(
     name,
     reporting,
     sourceStatus: report.status,
+    freshness: freshness.state,
+    asOf: freshness.asOf,
+    asOfDateTime: freshness.asOfDateTime,
+    freshnessDetail: freshness.detail,
     answer,
     incidents: incidents.length,
     customersOff: counts.total,

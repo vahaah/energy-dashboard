@@ -82,10 +82,10 @@ export function incidentCoversQuery(postcodes: readonly string[], query: AreaQue
     switch (query.kind) {
       case "full": {
         const full = incidentFull(postcode);
-        if (full === query.normalised) {
-          return true;
+        if (full != null) {
+          return full === query.normalised;
         }
-        const sector = incidentSector(postcode);
+        const sector = parsePostcodeSector(postcode);
         return sector != null && sector.outward === query.outward && sector.digit === query.inward[0];
       }
       case "sector": {

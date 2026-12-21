@@ -146,7 +146,7 @@ export function checkPowerCutsInArea(input: {
     };
   }
   if (input.lookup.status === "unavailable") {
-    return { status: "unavailable", message: "The postcode lookup is not available. Try again later, or call 105 if your power is off." };
+    return { status: "unavailable", message: "The postcode lookup is not available. Try again shortly, or call 105 if your power is off." };
   }
   if (input.lookup.status === "not_found") {
     return {

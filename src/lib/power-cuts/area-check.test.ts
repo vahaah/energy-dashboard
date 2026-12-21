@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { resolvePostcode } from "@/lib/postcode/resolve";
 import { checkPowerCutsInArea } from "@/lib/power-cuts/check";
 import { buildFixtureSnapshot } from "@/lib/power-cuts/fixture";
+import { readPostcodeLookupResponse } from "@/lib/power-cuts/lookup";
 import { incidentCoversQuery, parseAreaQuery } from "@/lib/power-cuts/match";
-import { buildOperatorPageModel, operatorSumsReconcile } from "@/lib/power-cuts/operator-model";
+import { buildOperatorPageModel, operatorFreshness, operatorSumsReconcile } from "@/lib/power-cuts/operator-model";
 import { loadOfgemCiCml } from "@/lib/power-cuts/ofgem";
 import { REPORTING_OPERATORS } from "@/lib/power-cuts/operators";
 
@@ -42,6 +43,12 @@ describe("area query parsing and matching", () => {
     expect(sw1 && incidentCoversQuery(["SW10 0AA"], sw1)).toBe(false);
     expect(parseAreaQuery("DH8 6RD") && incidentCoversQuery(["DH8 6RD", "DH8 7PJ"], parseAreaQuery("DH8 6RD")!)).toBe(true);
     expect(parseAreaQuery("DH8") && incidentCoversQuery(["DH8 6RD"], parseAreaQuery("DH8")!)).toBe(true);
+  });
+
+  it("does not treat a different full postcode as a match just because the sector digit agrees", () => {
+    expect(incidentCoversQuery(["DH8 6RD"], parseAreaQuery("DH8 6AA")!)).toBe(false);
+    expect(incidentCoversQuery(["DH8 6RD"], parseAreaQuery("DH8 6RD")!)).toBe(true);
+    expect(incidentCoversQuery(["DH8 6"], parseAreaQuery("DH8 6AA")!)).toBe(true);
   });
 });
 
@@ -165,6 +172,64 @@ describe("operator page sums", () => {
       expect(model.ofgem.length).toBeGreaterThan(0);
       expect(model.answer).not.toMatch(/\blive\b/i);
       expect(model.answer).not.toMatch(/real-time/i);
+    }
+  });
+
+  it("marks a carried-forward or aged operator feed as stale and keeps the as-of time", () => {
+    const snapshot = buildFixtureSnapshot();
+    const current = buildOperatorPageModel("ukpn", snapshot, new Date("2026-10-25T19:20:00.000Z"), null);
+    expect(current.freshness).toBe("current");
+    expect(current.asOf).toMatch(/25 Oct 2026/);
+    expect(current.freshnessDetail).toBeNull();
+
+    const staleSnapshot = {
+      ...snapshot,
+      sources: {
+        ...snapshot.sources,
+        ukpn: { ...snapshot.sources.ukpn, status: "stale" as const },
+      },
+    };
+    const stale = buildOperatorPageModel("ukpn", staleSnapshot, new Date("2026-10-25T19:20:00.000Z"), null);
+    expect(stale.freshness).toBe("stale");
+    expect(stale.asOf).toBe(current.asOf);
+    expect(stale.freshnessDetail).toMatch(/not updated/i);
+    expect(stale.freshnessDetail).not.toMatch(/\blive\b|real-time/i);
+
+    const aged = operatorFreshness(snapshot.sources.ukpn, snapshot.fetchedAt, new Date("2026-10-25T20:00:00.000Z"));
+    expect(aged.state).toBe("stale");
+    expect(aged.asOf).toMatch(/25 Oct 2026/);
+  });
+});
+
+describe("postcode lookup responses", () => {
+  it("treats 429 and other non-OK responses as unavailable", async () => {
+    const limited = await readPostcodeLookupResponse(
+      new Response(JSON.stringify({ error: "rate limited" }), { status: 429 }),
+    );
+    expect(limited).toEqual({ status: "unavailable", dnoId: null });
+    const failed = await readPostcodeLookupResponse(new Response("no", { status: 500 }));
+    expect(failed).toEqual({ status: "unavailable", dnoId: null });
+    const found = await readPostcodeLookupResponse(
+      new Response(JSON.stringify({ status: "found", dno: { id: "ukpn-london" } }), { status: 200 }),
+    );
+    expect(found).toEqual({ status: "found", dnoId: "ukpn-london" });
+    const missing = await readPostcodeLookupResponse(
+      new Response(JSON.stringify({ status: "not_found", reason: "unknown" }), { status: 200 }),
+    );
+    expect(missing).toEqual({ status: "not_found", dnoId: null });
+  });
+
+  it("asks the visitor to try again shortly when the lookup is unavailable", () => {
+    const result = checkPowerCutsInArea({
+      raw: "SW1A 1AA",
+      lookup: { status: "unavailable", dnoId: null },
+      snapshot: buildFixtureSnapshot(),
+      now,
+    });
+    expect(result.status).toBe("unavailable");
+    if (result.status === "unavailable") {
+      expect(result.message).toMatch(/try again shortly/i);
+      expect(result.message).not.toMatch(/not found/i);
     }
   });
 });
