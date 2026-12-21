@@ -417,11 +417,11 @@ The lookup is the ONS National Statistics Postcode Lookup, August 2026, Open Gov
 
 Northern Ireland postcodes (BT) need a separate Land and Property Services licence and are excluded. An unknown postcode and a terminated postcode are both `not_found`, with `reason` `unknown` or `terminated`.
 
-`npm run catalogue:postcodes` (`scripts/catalogue/postcodes.ts`) downloads the ONS zip. `--offline` reads `data/catalogue/raw/nspl/`, which is gitignored, and fails if that cache is missing. It does not fall through to HTTP. The script is not a CI step. It logs counts only. It never prints a postcode or `BLOB_READ_WRITE_TOKEN`.
+`npm run catalogue:postcodes` (`scripts/catalogue/postcodes.ts`) downloads the ONS zip. `--offline` reads `data/catalogue/raw/nspl/`, which is gitignored, and fails if that cache is missing. It does not fall through to HTTP. The script is not a CI step. It logs counts only. It never prints a postcode, `BLOB_READ_WRITE_TOKEN`, or `DIRECTORY_BLOB_READ_WRITE_TOKEN`.
 
 Local authority is the NSPL column. DNO licence area and Carbon Intensity region are separate point-in-polygon hits on the checked-in NESO DNO file (`public/tiles/layers/dno/20240503.geojson`). The resolver does not import `src/lib/postcode/layers.ts` and does not derive one area from another. A coordinate pair of `(0, 0)` is rejected. A missing coordinate keeps the local authority and leaves DNO and Carbon Intensity empty. An overlap leaves that area empty.
 
-Blob layout, with `BLOB_READ_WRITE_TOKEN` (never logged): `releases/postcodes/<release_id>.json` is not the lookup. Shards are `releases/postcodes/<safeReleaseId>/<sha256(outward)>.json`. The outward code and the inward code are not blob keys. `releases/postcodes/latest.json` is `{release_id, generated_at}`, written after the shards. `releases/postcodes/previous.json` is the pointer that write replaced. Access is private. Tests, CI, and local builds leave the token unset and read `tests/fixtures/postcodes/lookup.json`. A missing pointer is the source-unavailable sentence. A failed shard read keeps the last shard and sets `state` to `stale`.
+Blob layout, with the private store (`DIRECTORY_BLOB_READ_WRITE_TOKEN` or `DIRECTORY_BLOB_STORE_ID`, never logged): `releases/postcodes/<release_id>.json` is not the lookup. Shards are `releases/postcodes/<safeReleaseId>/<sha256(outward)>.json`. The outward code and the inward code are not blob keys. `releases/postcodes/latest.json` is `{release_id, generated_at}`, written after the shards. `releases/postcodes/previous.json` is the pointer that write replaced. Access is private. The public tiles token is not this store. Tests, CI, and local builds leave both directory variables unset and read `tests/fixtures/postcodes/lookup.json`. A missing pointer is the source-unavailable sentence. A failed shard read keeps the last shard and sets `state` to `stale`.
 
 Carbon Intensity is `GET https://api.carbonintensity.org.uk/regional/regionid/{id}` for ids 1–14. The postcode endpoint is not called. Only the region id goes upstream. Cache keys are exactly `grid:ci-region:1` … `grid:ci-region:14`. Freshness is 30 minutes (`CI_REGION_FRESH_MS`), so the cap is 14 × 48 upstream calls a day (`CI_REGION_UPSTREAM_DAILY_CAP`). The Redis key is retained for 7 days so a failed refresh can return the last reading with `state: "stale"`. `freshUntil` still moves forward on failure, which keeps the cap. No last reading is `not_yet_available`. Each request times out at 10 seconds, then two retries, waiting 200ms then 800ms. A 429 or 5xx retries. Another 4xx does not.
 
@@ -442,8 +442,8 @@ OIL_PRICE_API_KEY=<optional, unused — ingest disabled in cron and backfill>
 FRED_API_KEY=<optional, unused — ingest disabled in cron and backfill>
 UPSTASH_REDIS_REST_URL=<optional — Upstash REST URL, https:// only>
 UPSTASH_REDIS_REST_TOKEN=<optional — paired REST token>
-BLOB_READ_WRITE_TOKEN=<optional — basemap upload, gas Blob publish, and the postcode lookup, never log it>
-DIRECTORY_BLOB_STORE_ID=<optional — private store id for the ISD directory snapshot>
+BLOB_READ_WRITE_TOKEN=<optional — basemap upload and gas Blob publish, never log it>
+DIRECTORY_BLOB_STORE_ID=<optional — private store id for the ISD directory snapshot and the postcode lookup>
 DIRECTORY_BLOB_READ_WRITE_TOKEN=<optional — that store's read-write token when OIDC is not available, never log it>
 # IndexNow uses the checked-in public key. Do not add an Actions secret for it.
 # Also accepted: KV_REST_API_URL / KV_REST_API_TOKEN from the Marketplace integration
