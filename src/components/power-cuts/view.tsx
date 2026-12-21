@@ -4,7 +4,9 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Input } from "@ui-sdk/react/input";
 import { ChoiceSelect } from "@/components/ui/choice-select";
+import { AreaCheck } from "@/components/power-cuts/area-check";
 import { PowerCutsMap } from "@/components/power-cuts/map";
+import { OperatorStrip } from "@/components/power-cuts/operator-strip";
 import { PostcodeList } from "@/components/power-cuts/postcode-list";
 import { OfgemContext } from "@/components/power-cuts/ofgem-chart";
 import { Absent } from "@/components/ui/absent";
@@ -133,6 +135,8 @@ export function PowerCutsView({
 
   return (
     <div data-power-cuts-state={settled ? state : undefined} className="flex min-w-0 flex-col gap-8">
+      <AreaCheck snapshot={shown} nowIso={nowIso} />
+      <OperatorStrip />
       {model ? (
         <>
           <p className="max-w-3xl text-copy-16 text-gray-1000">{model.answer}</p>

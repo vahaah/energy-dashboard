@@ -4,7 +4,8 @@ import type { DataState } from "@/lib/data-state";
 import { DNO_ATTRIBUTION } from "@/lib/map/constants";
 import { areaAnalyticsEvent, type AreaAnalyticsEvent } from "@/lib/postcode/analytics";
 import { readRegionalIntensity, type IntensityResult } from "@/lib/postcode/intensity";
-import { normalizePostcode } from "@/lib/postcode/parse";
+import { normalizePostcode, parseOutwardCode } from "@/lib/postcode/parse";
+import { parsePostcodeSector } from "@/lib/postcode/sector";
 import { getPostcodeReader, type PostcodeReader } from "@/lib/postcode/reader";
 import { carbonRegionOf, type CarbonRegion, type DnoArea, type LocalAuthority } from "@/lib/postcode/rows";
 
@@ -71,10 +72,18 @@ function intensityBody(region: CarbonRegion, result: IntensityResult): Intensity
   };
 }
 
+function outwardOfQuery(raw: string): string | null {
+  if (/\s/.test(raw.trim())) {
+    return parsePostcodeSector(raw)?.outward ?? null;
+  }
+  return parseOutwardCode(raw);
+}
+
 export async function resolvePostcode(raw: string, deps: ResolveDeps = {}): Promise<PostcodeResolveResult> {
   const parsed = normalizePostcode(raw);
   const sources = postcodeSourceCredits();
-  if (!parsed) {
+  const outward = parsed ? null : outwardOfQuery(raw);
+  if (!parsed && !outward) {
     return {
       http: 200,
       analytics: null,
@@ -82,7 +91,11 @@ export async function resolvePostcode(raw: string, deps: ResolveDeps = {}): Prom
     };
   }
   const reader = deps.reader ?? getPostcodeReader();
-  const lookup = await reader.lookup(parsed.normalised);
+  const lookup = parsed
+    ? await reader.lookup(parsed.normalised)
+    : reader.lookupOutward
+      ? await reader.lookupOutward(outward ?? "")
+      : { available: true as const, row: null, state: null };
   if (!lookup.available) {
     return { http: 503, analytics: null, body: { error: API_ERROR_SOURCE_UNAVAILABLE } };
   }
@@ -106,7 +119,7 @@ export async function resolvePostcode(raw: string, deps: ResolveDeps = {}): Prom
     dno: lookup.row.dno,
     carbonIntensityRegion: carbon,
   };
-  const intensity = carbon ? await (deps.intensity ?? readRegionalIntensity)(carbon.id) : null;
+  const intensity = parsed && carbon ? await (deps.intensity ?? readRegionalIntensity)(carbon.id) : null;
   return {
     http: 200,
     analytics: areaAnalyticsEvent(areas),
@@ -116,7 +129,7 @@ export async function resolvePostcode(raw: string, deps: ResolveDeps = {}): Prom
       local_authority: areas.localAuthority,
       dno: areas.dno,
       carbon_intensity_region: areas.carbonIntensityRegion,
-      intensity: carbon && intensity ? intensityBody(carbon, intensity) : null,
+      intensity: parsed && carbon && intensity ? intensityBody(carbon, intensity) : null,
       sources,
     },
   };

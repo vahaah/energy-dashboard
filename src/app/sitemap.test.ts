@@ -30,6 +30,9 @@ describe("sitemap", () => {
       "https://grid.vahaah.com/today",
       "https://grid.vahaah.com/gas",
       "https://grid.vahaah.com/power-cuts",
+      "https://grid.vahaah.com/power-cuts/uk-power-networks",
+      "https://grid.vahaah.com/power-cuts/national-grid-electricity-distribution",
+      "https://grid.vahaah.com/power-cuts/northern-powergrid",
       "https://grid.vahaah.com/power-cuts/reliability",
       "https://grid.vahaah.com/system/constraints",
       "https://grid.vahaah.com/system/balancing",
@@ -117,6 +120,7 @@ describe("sitemap", () => {
     expect(pageLastModified("/explained/price-cap/history", {})?.toISOString()).toBe("2026-11-25T00:00:00.000Z");
     expect(pageLastModified("/power-cuts/reliability", {})?.toISOString()).toBe("2026-01-15T00:00:00.000Z");
     expect(pageLastModified("/power-cuts", {})?.toISOString()).toBe("2026-01-15T00:00:00.000Z");
+    expect(pageLastModified("/power-cuts/uk-power-networks", {})?.toISOString()).toBe("2026-01-15T00:00:00.000Z");
     expect(pageLastModified("/tools", {})).toBeInstanceOf(Date);
     expect(pageLastModified("/directory", {})).toBeInstanceOf(Date);
     expect(pageLastModified("/projects", {})).toBeInstanceOf(Date);

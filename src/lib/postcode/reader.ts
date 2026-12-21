@@ -8,7 +8,7 @@ import {
   postcodeStore,
   type PostcodeObjectStore,
 } from "@/lib/postcode/blob";
-import { splitNormalised } from "@/lib/postcode/parse";
+import { normalizePostcode, splitNormalised } from "@/lib/postcode/parse";
 import { postcodeLookupFileSchema, postcodeRowSchema, type PostcodeRow } from "@/lib/postcode/rows";
 
 export type PostcodeLookupHit = {
@@ -21,7 +21,37 @@ export type PostcodeLookup = PostcodeLookupHit | { available: false };
 
 export type PostcodeReader = {
   lookup(normalised: string): Promise<PostcodeLookup>;
+  lookupOutward?(outward: string): Promise<PostcodeLookup>;
 };
+
+function uniqueBy<T>(values: Array<T | null>, key: (value: T) => string): T | null {
+  const present = values.filter((value): value is T => value != null);
+  if (present.length === 0) {
+    return null;
+  }
+  const first = present[0];
+  if (!first || present.some((value) => key(value) !== key(first))) {
+    return null;
+  }
+  return first;
+}
+
+/** One row for an outward code. Mixed areas stay empty rather than picking one. */
+export function aggregateOutwardRows(rows: readonly PostcodeRow[]): PostcodeRow | null {
+  if (rows.length === 0) {
+    return null;
+  }
+  const active = rows.filter((row) => !row.terminated);
+  if (active.length === 0) {
+    return { la: null, dno: null, ci: null, terminated: true };
+  }
+  return {
+    la: uniqueBy(active.map((row) => row.la), (value) => value.code),
+    dno: uniqueBy(active.map((row) => row.dno), (value) => value.id),
+    ci: uniqueBy(active.map((row) => row.ci), (value) => String(value.id)),
+    terminated: false,
+  };
+}
 
 type ShardFile = {
   rows: Record<string, PostcodeRow>;
@@ -47,6 +77,12 @@ export function fixturePostcodeReader(cwd = process.cwd()): PostcodeReader {
   return {
     async lookup(normalised) {
       return { available: true, row: rows.get(normalised) ?? null, state: null };
+    },
+    async lookupOutward(outward) {
+      const matched = [...rows.entries()]
+        .filter(([key]) => normalizePostcode(key)?.outward === outward)
+        .map(([, row]) => row);
+      return { available: true, row: aggregateOutwardRows(matched), state: null };
     },
   };
 }
@@ -123,6 +159,39 @@ export function blobPostcodeReader(store: PostcodeObjectStore = postcodeStore())
         const cached = shardCache.get(path);
         if (cached) {
           return { available: true, row: cached.rows[parsed.inward] ?? null, state: "stale" };
+        }
+        return { available: false };
+      }
+    },
+    async lookupOutward(outward) {
+      const pointer = await readPointer(store);
+      if (!pointer) {
+        return { available: false };
+      }
+      const path = postcodeShardPath(pointer.releaseId, outward);
+      try {
+        const shardFile = await store.get(path);
+        if (!shardFile) {
+          return { available: true, row: null, state: pointer.stale ? "stale" : null };
+        }
+        const shard = parseShard(shardFile.body);
+        if (!shard) {
+          const cached = shardCache.get(path);
+          if (cached) {
+            return { available: true, row: aggregateOutwardRows(Object.values(cached.rows)), state: "stale" };
+          }
+          return { available: false };
+        }
+        shardCache.set(path, shard);
+        return {
+          available: true,
+          row: aggregateOutwardRows(Object.values(shard.rows)),
+          state: pointer.stale ? "stale" : null,
+        };
+      } catch {
+        const cached = shardCache.get(path);
+        if (cached) {
+          return { available: true, row: aggregateOutwardRows(Object.values(cached.rows)), state: "stale" };
         }
         return { available: false };
       }

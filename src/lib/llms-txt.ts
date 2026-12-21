@@ -19,7 +19,7 @@ export function buildLlmsTxt(payload: DashboardPayload | null, balancingLine?: s
 
 > Grid is a free view of Great Britain's electricity and gas system, updated hourly from public data: Elexon BMRS, NESO, the NESO Carbon Intensity API and Sheffield Solar PV_Live for electricity; National Gas, the U.S. EIA and the World Bank for gas and oil. Made by Alex Vakhitov (https://vahaah.com). Every figure carries its source, time and unit. The code is MIT. Grid's derived data is CC BY 4.0, with credit to Grid. Upstream data stays under each source's own licence and attribution: https://grid.vahaah.com/data-sources.
 
-Last updated: ${cite.kind === "numbers" ? cite.dateLabel : "15 December 2026"}.
+Last updated: ${cite.kind === "numbers" ? cite.dateLabel : "21 December 2026"}.
 
 ${latest}
 ${sapLine}
@@ -48,7 +48,10 @@ ${priceCapLlmsLine()}
 - [Assets](https://grid.vahaah.com/assets): operational stations from REPD and DUKES
 - [Whole energy](https://grid.vahaah.com/system/whole-energy): UK annual energy balance 2025 (DUKES 2026), not today's figures
 - [Northern Ireland](https://grid.vahaah.com/electricity/northern-ireland): NI and all-island electricity, kept outside GB totals
-- [Power cuts](https://grid.vahaah.com/power-cuts): power cuts reported by network operators in parts of England and Wales, updated every 15 minutes; Scotland and Northern Ireland are not covered yet
+- [Power cuts](https://grid.vahaah.com/power-cuts): power cuts reported by network operators in parts of England and Wales, updated every 15 minutes; Scotland and Northern Ireland are not covered yet. A postcode checker looks up the network operator and matches reported incidents
+- [UK Power Networks power cuts](https://grid.vahaah.com/power-cuts/uk-power-networks): reported incidents in London, the East of England and the South East, with Ofgem reliability figures
+- [National Grid Electricity Distribution power cuts](https://grid.vahaah.com/power-cuts/national-grid-electricity-distribution): reported incidents in the Midlands, the South West and South Wales, with Ofgem reliability figures
+- [Northern Powergrid power cuts](https://grid.vahaah.com/power-cuts/northern-powergrid): reported incidents in the North East and Yorkshire, with Ofgem reliability figures
 - [Power cut reliability by network](https://grid.vahaah.com/power-cuts/reliability): Ofgem customer interruptions and minutes lost by distribution network, 2024/25
 - [Changes](https://grid.vahaah.com/changes): changes found in published registers, with evidence
 - [Directory](https://grid.vahaah.com/directory): who holds an MPID or industry code, by date

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PowerCutsView } from "@/components/power-cuts/view";
+import { NextClick } from "@/components/next-click";
 import { SeoPage } from "@/components/seo-page";
 import { FaqList } from "@/components/ui/faq-list";
 import { pageJsonLd } from "@/lib/jsonld";
@@ -79,6 +80,15 @@ export default async function PowerCutsPage() {
       })}
       cite={<p>{POWER_CUTS_DESCRIPTION}</p>}
       citation={`Grid, "Power cuts by area", grid.vahaah.com/power-cuts, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${POWER_CUT_CREDITS.map((credit) => credit.attribution).join(" ")}`}
+      related={
+        <NextClick
+          links={[
+            { href: "/power-cuts/uk-power-networks", label: "UK Power Networks", detail: "London, East of England and the South East." },
+            { href: "/power-cuts/national-grid-electricity-distribution", label: "National Grid Electricity Distribution", detail: "Midlands, South West and South Wales." },
+            { href: "/power-cuts/northern-powergrid", label: "Northern Powergrid", detail: "North East and Yorkshire." },
+          ]}
+        />
+      }
     >
       <PowerCutsView snapshot={snapshot ? publicPowerCutsSnapshot(snapshot) : null} nowIso={now.toISOString()} ofgem={ofgem} />
       <FaqList items={faqs} />

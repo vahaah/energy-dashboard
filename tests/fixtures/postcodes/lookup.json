@@ -6,6 +6,54 @@
       "ci": { "id": 13, "name": "London" },
       "terminated": false
     },
+    "TW11AA": {
+      "la": { "code": "E09000027", "name": "Richmond upon Thames" },
+      "dno": { "id": "ukpn-south-east", "name": "South East England" },
+      "ci": { "id": 14, "name": "South East England" },
+      "terminated": false
+    },
+    "TW13AA": {
+      "la": { "code": "E09000027", "name": "Richmond upon Thames" },
+      "dno": { "id": "ukpn-south-east", "name": "South East England" },
+      "ci": { "id": 14, "name": "South East England" },
+      "terminated": false
+    },
+    "DH86RD": {
+      "la": { "code": "E06000047", "name": "County Durham" },
+      "dno": { "id": "npg-northeast", "name": "North East England" },
+      "ci": { "id": 4, "name": "North East England" },
+      "terminated": false
+    },
+    "HU111AA": {
+      "la": { "code": "E06000010", "name": "Kingston upon Hull, City of" },
+      "dno": { "id": "npg-yorkshire", "name": "Yorkshire" },
+      "ci": { "id": 5, "name": "Yorkshire" },
+      "terminated": false
+    },
+    "TA199ED": {
+      "la": { "code": "E07000190", "name": "Somerset" },
+      "dno": { "id": "nged-south-west", "name": "South West England" },
+      "ci": { "id": 11, "name": "South West England" },
+      "terminated": false
+    },
+    "M11AE": {
+      "la": { "code": "E08000003", "name": "Manchester" },
+      "dno": { "id": "enwl", "name": "North West England" },
+      "ci": { "id": 3, "name": "North West England" },
+      "terminated": false
+    },
+    "G11AA": {
+      "la": { "code": "S12000049", "name": "Glasgow City" },
+      "dno": { "id": "spen-distribution", "name": "South and Central Scotland" },
+      "ci": { "id": 2, "name": "South Scotland" },
+      "terminated": false
+    },
+    "SO141AA": {
+      "la": { "code": "E06000045", "name": "Southampton" },
+      "dno": { "id": "ssen-southern", "name": "Southern England" },
+      "ci": { "id": 12, "name": "Southern England" },
+      "terminated": false
+    },
     "SY11HQ": {
       "la": { "code": "E06000051", "name": "Shropshire" },
       "dno": { "id": "nged-west-midlands", "name": "West Midlands" },

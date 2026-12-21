@@ -158,6 +158,24 @@ function sourcesFor(route: Route, year: number): SourceCredit[] {
         { name: "SP Energy Networks", attribution: SPEN_POWER_CUTS_ATTRIBUTION },
         { name: "Ofgem", attribution: OFGEM_CI_CML_ATTRIBUTION, url: OGL_V3_LICENCE_URL },
       ];
+    case "/power-cuts/uk-power-networks":
+      return [
+        GRID,
+        { name: "UK Power Networks", attribution: UKPN_POWER_CUTS_ATTRIBUTION },
+        { name: "Ofgem", attribution: OFGEM_CI_CML_ATTRIBUTION, url: OGL_V3_LICENCE_URL },
+      ];
+    case "/power-cuts/national-grid-electricity-distribution":
+      return [
+        GRID,
+        { name: "National Grid Electricity Distribution", attribution: NGED_POWER_CUTS_ATTRIBUTION },
+        { name: "Ofgem", attribution: OFGEM_CI_CML_ATTRIBUTION, url: OGL_V3_LICENCE_URL },
+      ];
+    case "/power-cuts/northern-powergrid":
+      return [
+        GRID,
+        { name: "Northern Powergrid", attribution: NPG_POWER_CUTS_ATTRIBUTION, url: NPG_OPEN_DATA_LICENCE_URL },
+        { name: "Ofgem", attribution: OFGEM_CI_CML_ATTRIBUTION, url: OGL_V3_LICENCE_URL },
+      ];
     default: {
       const exhaustive: never = route;
       return exhaustive;
