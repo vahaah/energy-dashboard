@@ -331,10 +331,22 @@ describe("project parsers", () => {
     expect(bad.ok).toBe(false);
     const blank = parseTecProjects(`${header}\nAlpha,Owner,Site,1,0,10,10,,Built,Direct Connection,NGET,Wind Onshore,P1,PRO-1,1\n`);
     expect(blank.ok).toBe(true);
-    const malformed = parseTecProjects(`${header}\nAlpha,Owner,Site,1,0,10,10,13/10/2026,Built,Direct Connection,NGET,Wind Onshore,P1,PRO-1,1\n`);
-    expect(malformed.ok).toBe(false);
+    const uk = parseTecProjects(`${header}\nAlpha,Owner,Site,1,0,10,10,31/10/2034,Built,Direct Connection,NGET,Wind Onshore,P1,PRO-1,1\n`);
+    expect(uk.ok).toBe(true);
+    if (uk.ok) {
+      expect(uk.rows[0]?.expected_energisation).toBe("2034-10-31");
+    }
+    const dmy = parseTecProjects(`${header}\nAlpha,Owner,Site,1,0,10,10,13/10/2026,Built,Direct Connection,NGET,Wind Onshore,P1,PRO-1,1\n`);
+    expect(dmy.ok).toBe(true);
+    if (dmy.ok) {
+      expect(dmy.rows[0]?.expected_energisation).toBe("2026-10-13");
+    }
     const impossible = parseTecProjects(`${header}\nAlpha,Owner,Site,1,0,10,10,2026-02-31,Built,Direct Connection,NGET,Wind Onshore,P1,PRO-1,1\n`);
     expect(impossible.ok).toBe(false);
+    const impossibleUk = parseTecProjects(`${header}\nAlpha,Owner,Site,1,0,10,10,31/02/2026,Built,Direct Connection,NGET,Wind Onshore,P1,PRO-1,1\n`);
+    expect(impossibleUk.ok).toBe(false);
+    const malformed = parseTecProjects(`${header}\nAlpha,Owner,Site,1,0,10,10,2034.10.31,Built,Direct Connection,NGET,Wind Onshore,P1,PRO-1,1\n`);
+    expect(malformed.ok).toBe(false);
     const later = parseTecProjects(csv, {
       publishedAt: "2028-07-01T00:00:00.000Z",
       releaseId: "neso-open-data:tec-register:2028-07-01T00:00:00.000Z",

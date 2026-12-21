@@ -1,5 +1,5 @@
 import { cleanName, parseCsv, parseNumber, roundMw } from "@/lib/catalogue/assets/parse";
-import { expectedEnergisation, parseIsoDate } from "@/lib/projects/dates";
+import { expectedEnergisation, parseIsoDate, parseUkDate } from "@/lib/projects/dates";
 import { TEC_PROJECT_RELEASE_ID, TEC_PUBLISHED_AT } from "@/lib/projects/schema";
 import type { SourceProject } from "@/lib/projects/source";
 import {
@@ -48,7 +48,7 @@ function readEffectiveFrom(value: string): { ok: true; date: string | null } | {
   if (trimmed.length === 0) {
     return { ok: true, date: null };
   }
-  const date = parseIsoDate(trimmed);
+  const date = parseIsoDate(trimmed) ?? parseUkDate(trimmed);
   if (!date) {
     return { ok: false, reason: `TEC MW Effective From is not a date: ${trimmed.slice(0, 40)}` };
   }

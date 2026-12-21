@@ -78,7 +78,12 @@ function sleep(ms: number) {
 }
 
 async function fetchJSON<T>(url: string): Promise<T | null> {
-  const res = await fetch(url);
+  const res = await fetch(url, {
+    headers: url.includes("api.eia.gov")
+      ? { "User-Agent": "GridEnergyDashboard/1.0 (+https://grid.vahaah.com)" }
+      : undefined,
+    signal: AbortSignal.timeout(25_000),
+  });
   if (!res.ok) {
     console.warn(`   ${res.status} ${res.statusText} for ${url.slice(0, 100)}`);
     return null;
