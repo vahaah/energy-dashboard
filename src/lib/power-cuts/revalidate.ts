@@ -5,6 +5,9 @@ import { POWER_CUTS_CACHE_TAG } from "@/lib/power-cuts/schema";
 export function revalidatePowerCuts(): void {
   revalidateTag(POWER_CUTS_CACHE_TAG, { expire: 0 });
   revalidatePath("/power-cuts");
+  revalidatePath("/power-cuts/uk-power-networks");
+  revalidatePath("/power-cuts/national-grid-electricity-distribution");
+  revalidatePath("/power-cuts/northern-powergrid");
   revalidatePath("/data-health");
   revalidatePath("/api/health");
 }

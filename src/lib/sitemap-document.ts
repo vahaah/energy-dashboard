@@ -76,7 +76,12 @@ export function lastModifiedForPath(path: string, stamps: SitemapStamps): Date |
   if (path === "/system/balancing") {
     return stamps.balancing;
   }
-  if (path === "/power-cuts") {
+  if (
+    path === "/power-cuts" ||
+    path === "/power-cuts/uk-power-networks" ||
+    path === "/power-cuts/national-grid-electricity-distribution" ||
+    path === "/power-cuts/northern-powergrid"
+  ) {
     return stamps.powerCuts;
   }
   if (path === "/system/warnings") {

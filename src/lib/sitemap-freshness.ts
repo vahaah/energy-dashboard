@@ -78,6 +78,9 @@ export function checkedInPageDataDate(path: string): Date | undefined {
     case "/explained/price-cap/history":
       return priceCapHistoryDataDate();
     case "/power-cuts":
+    case "/power-cuts/uk-power-networks":
+    case "/power-cuts/national-grid-electricity-distribution":
+    case "/power-cuts/northern-powergrid":
     case "/power-cuts/reliability":
       return ofgemCiCmlDataDate();
     default:

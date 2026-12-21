@@ -36,6 +36,13 @@ export const SEARCH_TASKS: readonly SearchTask[] = [
     keywords: "power cut reliability dno network interruptions minutes lost ofgem",
   },
   {
+    id: "power-cut-area",
+    title: "Power cut in my area",
+    detail: "Check a postcode against reported incidents",
+    href: "/power-cuts",
+    keywords: "power cuts postcode area checker outage 105",
+  },
+  {
     id: "today",
     title: "Electricity today",
     detail: "Mix, carbon and the wholesale price",
