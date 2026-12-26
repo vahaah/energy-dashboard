@@ -12,6 +12,8 @@ test("checks a postcode against reported incidents and names an uncovered operat
   await expect(page.locator("[data-area-check=affected]")).toBeVisible();
   await expect(page.getByText("UK Power Networks covers this postcode")).toBeVisible();
   await expect(page.getByRole("link", { name: "UK Power Networks on Grid" })).toBeVisible();
+  await expect(page.locator("[data-area-check=affected]").getByRole("link", { name: "Reliability by network" })).toBeVisible();
+  await expect(page.locator("[data-area-check=affected]").getByRole("link", { name: "Call 105" })).toBeVisible();
 
   await page.getByLabel("Postcode", { exact: true }).fill("M1 1AE");
   await page.getByRole("button", { name: "Check" }).click();
@@ -19,6 +21,7 @@ test("checks a postcode against reported incidents and names an uncovered operat
   await expect(page.getByText("Electricity North West's feed is not yet included on Grid.")).toBeVisible();
   await expect(page.locator("[data-area-check=uncovered]")).not.toContainText("No power cuts");
   await expect(page.getByRole("link", { name: "Official fault page" })).toHaveAttribute("href", /enwl\.co\.uk/);
+  await expect(page.locator("[data-area-check=uncovered]").getByRole("link", { name: "Reliability by network" })).toBeVisible();
 });
 
 test("opens each reporting operator page", async ({ page }) => {

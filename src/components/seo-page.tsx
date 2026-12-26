@@ -19,6 +19,7 @@ export function SeoPage({
   share,
   updated,
   header,
+  lead,
   schema,
   related,
   showContinue = true,
@@ -32,6 +33,7 @@ export function SeoPage({
   share?: { url: string; title: string; embedUrl?: string };
   updated?: ReactNode;
   header?: ReactNode;
+  lead?: ReactNode;
   schema?: { "@context": "https://schema.org"; "@graph": Array<Record<string, unknown>> };
   related?: ReactNode;
   showContinue?: boolean;
@@ -52,6 +54,7 @@ export function SeoPage({
             <div className="mt-3 max-w-3xl text-copy-16 text-gray-900">{cite}</div>
           </section>
         )}
+        {lead}
         <div className="flex flex-wrap items-center gap-3">
           <ShareKit
             url={share?.url ?? ""}

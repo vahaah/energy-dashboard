@@ -15,9 +15,15 @@ export const POWER_CUTS_PATH = "/power-cuts";
 
 export const POWER_CUTS_TITLE = "UK power cuts now: live map by area | Grid";
 
-/** Honest about the operators this deployment can actually read. */
+/** Meta description. Keep the ranking title unchanged. */
 export const POWER_CUTS_DESCRIPTION =
-  "Power cuts reported by UK Power Networks, Northern Powergrid and National Grid Electricity Distribution across parts of England and Wales, with customers off supply, planned and unplanned, by network operator. Updated every 15 minutes. Scotland, Northern Ireland, north-west England and some other areas are not in this feed yet.";
+  "Check power cuts by postcode or area across GB. UK Power Networks, National Grid Electricity Distribution and Northern Powergrid. Call 105.";
+
+export const POWER_CUTS_STANDFIRST =
+  "Enter a postcode or outward code to check reported incidents in your area. If your power is off, call 105.";
+
+export const POWER_CUTS_CHECKER_PROMPT =
+  "Enter a UK postcode or outward code. Grid looks up the network operator and matches reported incidents. This is not a meter lookup.";
 
 export const POWER_CUTS_H1 = "Power cuts across the UK";
 

@@ -94,10 +94,12 @@ export function PowerCutsView({
   snapshot,
   nowIso,
   ofgem,
+  hideChecker = false,
 }: {
   snapshot: PowerCutsSnapshot | null;
   nowIso: string;
   ofgem: OfgemCiCml | null;
+  hideChecker?: boolean;
 }) {
   const previewState = useSyncExternalStore(subscribePreview, previewFromLocation, previewOnServer);
   const settled = previewState !== PREVIEW_PENDING;
@@ -135,7 +137,7 @@ export function PowerCutsView({
 
   return (
     <div data-power-cuts-state={settled ? state : undefined} className="flex min-w-0 flex-col gap-8">
-      <AreaCheck snapshot={shown} nowIso={nowIso} />
+      {hideChecker ? null : <AreaCheck snapshot={shown} nowIso={nowIso} />}
       <OperatorStrip />
       {model ? (
         <>
