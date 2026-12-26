@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AreaCheck } from "@/components/power-cuts/area-check";
 import { PowerCutsView } from "@/components/power-cuts/view";
 import { NextClick } from "@/components/next-click";
 import { SeoPage } from "@/components/seo-page";
@@ -6,7 +7,7 @@ import { FaqList } from "@/components/ui/faq-list";
 import { pageJsonLd } from "@/lib/jsonld";
 import { formatLondonDayMonthYear, getLondonDate } from "@/lib/london-time";
 import { buildPageMetadata } from "@/lib/page-metadata";
-import { OFGEM_CREDIT, POWER_CUT_CREDITS, POWER_CUTS_CALL_105, POWER_CUTS_CALL_NI, POWER_CUTS_DESCRIPTION, POWER_CUTS_H1, POWER_CUTS_TITLE } from "@/lib/power-cuts/copy";
+import { OFGEM_CREDIT, POWER_CUT_CREDITS, POWER_CUTS_CALL_105, POWER_CUTS_CALL_NI, POWER_CUTS_DESCRIPTION, POWER_CUTS_H1, POWER_CUTS_STANDFIRST, POWER_CUTS_TITLE } from "@/lib/power-cuts/copy";
 import { buildPowerCutsModel, publicPowerCutsSnapshot } from "@/lib/power-cuts/model";
 import { loadOfgemCiCml } from "@/lib/power-cuts/ofgem";
 import { readCachedPowerCuts } from "@/lib/power-cuts/reader";
@@ -39,11 +40,14 @@ export default async function PowerCutsPage() {
     },
   ];
   const url = `${SITE_ORIGIN}/power-cuts`;
+  const publicSnapshot = snapshot ? publicPowerCutsSnapshot(snapshot) : null;
   return (
     <SeoPage
       section="Power cuts"
       title={POWER_CUTS_H1}
       breadcrumb={[{ label: "Power cuts" }]}
+      cite={<p>{POWER_CUTS_STANDFIRST}</p>}
+      lead={<AreaCheck snapshot={publicSnapshot} nowIso={now.toISOString()} />}
       schema={pageJsonLd({
         name: POWER_CUTS_TITLE,
         description: POWER_CUTS_DESCRIPTION,
@@ -78,7 +82,6 @@ export default async function PowerCutsPage() {
           },
         ],
       })}
-      cite={<p>{POWER_CUTS_DESCRIPTION}</p>}
       citation={`Grid, "Power cuts by area", grid.vahaah.com/power-cuts, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${POWER_CUT_CREDITS.map((credit) => credit.attribution).join(" ")}`}
       related={
         <NextClick
@@ -90,7 +93,7 @@ export default async function PowerCutsPage() {
         />
       }
     >
-      <PowerCutsView snapshot={snapshot ? publicPowerCutsSnapshot(snapshot) : null} nowIso={now.toISOString()} ofgem={ofgem} />
+      <PowerCutsView snapshot={publicSnapshot} nowIso={now.toISOString()} ofgem={ofgem} hideChecker />
       <FaqList items={faqs} />
     </SeoPage>
   );

@@ -115,12 +115,21 @@ describe("sitemap", () => {
     expect(lastModifiedForPath("/directory/identifiers", stamps)).toBeUndefined();
     expect(lastModifiedForPath("/tools", stamps)).toBeUndefined();
     expect(lastModifiedForPath("/changes", stamps)).toBeUndefined();
-    expect(pageLastModified("", stamps)).toBe(grid);
+    expect(pageLastModified("", stamps)?.getTime()).toBeGreaterThanOrEqual(grid.getTime());
+    expect(pageLastModified("/today", stamps)?.getTime()).toBeGreaterThanOrEqual(grid.getTime());
     expect(pageLastModified("/explained/price-cap", stamps)?.toISOString()).toBe("2026-11-25T00:00:00.000Z");
     expect(pageLastModified("/explained/price-cap/history", {})?.toISOString()).toBe("2026-11-25T00:00:00.000Z");
     expect(pageLastModified("/power-cuts/reliability", {})?.toISOString()).toBe("2026-01-15T00:00:00.000Z");
-    expect(pageLastModified("/power-cuts", {})?.toISOString()).toBe("2026-01-15T00:00:00.000Z");
-    expect(pageLastModified("/power-cuts/uk-power-networks", {})?.toISOString()).toBe("2026-01-15T00:00:00.000Z");
+    expect(pageLastModified("/power-cuts", {})?.getTime()).toBeGreaterThanOrEqual(Date.parse("2026-01-15T00:00:00.000Z"));
+    expect(pageLastModified("/power-cuts/uk-power-networks", {})?.getTime()).toBeGreaterThanOrEqual(
+      Date.parse("2026-01-15T00:00:00.000Z"),
+    );
+    expect(pageLastModified("/power-cuts/national-grid-electricity-distribution", {})?.getTime()).toBeGreaterThanOrEqual(
+      Date.parse("2026-01-15T00:00:00.000Z"),
+    );
+    expect(pageLastModified("/power-cuts/northern-powergrid", {})?.getTime()).toBeGreaterThanOrEqual(
+      Date.parse("2026-01-15T00:00:00.000Z"),
+    );
     expect(pageLastModified("/tools", {})).toBeInstanceOf(Date);
     expect(pageLastModified("/directory", {})).toBeInstanceOf(Date);
     expect(pageLastModified("/projects", {})).toBeInstanceOf(Date);

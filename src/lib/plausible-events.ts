@@ -1,4 +1,4 @@
-export const PLAUSIBLE_CUSTOM_EVENTS = ["share", "copy-link", "cite", "embed"] as const;
+export const PLAUSIBLE_CUSTOM_EVENTS = ["share", "copy-link", "cite", "embed", "power_cut_check"] as const;
 
 export type PlausibleCustomEvent = (typeof PLAUSIBLE_CUSTOM_EVENTS)[number];
 

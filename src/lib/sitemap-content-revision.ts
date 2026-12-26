@@ -7,15 +7,43 @@ import fallbackRevisions from "@/lib/sitemap-content-revisions.json";
  * The commit date stays put across a rebuild of the same sources.
  */
 const CONTENT_FILES: Record<string, readonly string[]> = {
-  "": ["src/app/page.tsx", "src/components/homepage-briefing.tsx", "src/components/dashboard.tsx", "src/lib/site.ts"],
-  "/today": ["src/app/today/page.tsx", "src/lib/today-page.ts", "src/lib/site.ts"],
+  "": [
+    "src/app/page.tsx",
+    "src/components/homepage-briefing.tsx",
+    "src/components/dashboard.tsx",
+    "src/components/power-cut-home-card.tsx",
+    "src/lib/power-cut-home-links.ts",
+    "src/lib/site.ts",
+  ],
+  "/today": [
+    "src/app/today/page.tsx",
+    "src/lib/today-page.ts",
+    "src/components/power-cut-home-card.tsx",
+    "src/lib/power-cut-home-links.ts",
+    "src/lib/site.ts",
+  ],
   "/gas": ["src/app/gas/page.tsx", "src/lib/gas/copy.ts"],
-  "/power-cuts": ["src/app/power-cuts/page.tsx"],
-  "/power-cuts/uk-power-networks": ["src/app/power-cuts/uk-power-networks/page.tsx"],
+  "/power-cuts": [
+    "src/app/power-cuts/page.tsx",
+    "src/lib/power-cuts/copy.ts",
+    "src/components/power-cuts/area-check.tsx",
+    "src/components/power-cuts/view.tsx",
+  ],
+  "/power-cuts/uk-power-networks": [
+    "src/app/power-cuts/uk-power-networks/page.tsx",
+    "src/lib/power-cuts/operators.ts",
+    "src/lib/power-cuts/operator-page.tsx",
+  ],
   "/power-cuts/national-grid-electricity-distribution": [
     "src/app/power-cuts/national-grid-electricity-distribution/page.tsx",
+    "src/lib/power-cuts/operators.ts",
+    "src/lib/power-cuts/operator-page.tsx",
   ],
-  "/power-cuts/northern-powergrid": ["src/app/power-cuts/northern-powergrid/page.tsx"],
+  "/power-cuts/northern-powergrid": [
+    "src/app/power-cuts/northern-powergrid/page.tsx",
+    "src/lib/power-cuts/operators.ts",
+    "src/lib/power-cuts/operator-page.tsx",
+  ],
   "/system/constraints": ["src/app/system/constraints/page.tsx"],
   "/system/balancing": ["src/app/system/balancing/page.tsx"],
   "/system/storage": ["src/app/system/storage/page.tsx"],
