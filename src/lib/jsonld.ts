@@ -22,6 +22,7 @@ import {
 } from "@/lib/attribution";
 import { COMMODITY_LABELS } from "@/lib/colors";
 import { utcIsoFromTimestamp } from "@/lib/london-time";
+import { priceCapDescription } from "@/lib/price-cap";
 import { breadcrumbWithSection, type BreadcrumbItem } from "@/lib/site-nav";
 import {
   API_DOCS_DESCRIPTION,
@@ -34,7 +35,6 @@ import {
   LEGAL_CONTROLLER,
   METHODOLOGY_DESCRIPTION,
   METHODOLOGY_TITLE,
-  PRICE_CAP_DESCRIPTION,
   PRICE_CAP_TITLE,
   RECORDS_DESCRIPTION,
   RECORDS_TITLE,
@@ -458,10 +458,11 @@ export function todayJsonLd(input: {
 
 export function priceCapJsonLd(input: {
   faqs: Array<{ question: string; answer: string }>;
+  now?: Date;
 }): { "@context": "https://schema.org"; "@graph": JsonLdNode[] } {
   return pageJsonLd({
     name: PRICE_CAP_TITLE,
-    description: PRICE_CAP_DESCRIPTION,
+    description: priceCapDescription(input.now),
     url: `${SITE_ORIGIN}/explained/price-cap`,
     breadcrumbs: [{ name: "Price cap", item: `${SITE_ORIGIN}/explained/price-cap` }],
     faqs: input.faqs,

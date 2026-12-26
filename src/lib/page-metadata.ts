@@ -8,7 +8,13 @@ import { hydrateDashboardPayload, type DashboardPayload } from "@/lib/dashboard-
 import { isDashboardPeriod } from "@/lib/dashboard-period";
 import { balanceEquationSentence, getDisplayedPower } from "@/lib/displayed-demand";
 import type { LatestFacts } from "@/lib/facts";
-import { CURRENT_PRICE_CAP, JANUARY_2027_PRICE_CAP, priceCapOgImagePath, PUBLISHED_PRICE_CAPS } from "@/lib/price-cap";
+import {
+  CURRENT_PRICE_CAP,
+  JANUARY_2027_PRICE_CAP,
+  priceCapDescription,
+  priceCapOgImagePath,
+  PUBLISHED_PRICE_CAPS,
+} from "@/lib/price-cap";
 import {
   API_DOCS_DESCRIPTION,
   API_DOCS_TITLE,
@@ -26,7 +32,6 @@ import {
   METHODOLOGY_TITLE,
   OG_IMAGE_HEIGHT,
   OG_IMAGE_WIDTH,
-  PRICE_CAP_DESCRIPTION,
   PRICE_CAP_TITLE,
   RECORDS_DESCRIPTION,
   RECORDS_TITLE,
@@ -334,10 +339,10 @@ export function todayPageMetadata(periodStartUtc?: string | null): Metadata {
   });
 }
 
-export function priceCapPageMetadata(): Metadata {
+export function priceCapPageMetadata(now: Date = new Date()): Metadata {
   return buildPageMetadata({
     title: PRICE_CAP_TITLE,
-    description: PRICE_CAP_DESCRIPTION,
+    description: priceCapDescription(now),
     path: "/explained/price-cap",
     imagePath: priceCapOgImagePath(),
     imageAlt: PRICE_CAP_TITLE,

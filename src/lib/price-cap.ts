@@ -646,8 +646,8 @@ export function priceCapTitle(): string {
   return PRESENTATION.title;
 }
 
-export function priceCapDescription(): string {
-  return PRESENTATION.description;
+export function priceCapDescription(now: Date = new Date()): string {
+  return priceCapPresentation(JANUARY_2027_PRICE_CAP, now).description;
 }
 
 export function priceCapH1(): string {

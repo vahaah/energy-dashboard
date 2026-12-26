@@ -30,7 +30,10 @@ import { PRICE_CAP_TITLE, SITE_ORIGIN } from "@/lib/site";
 
 export const revalidate = 3600;
 export const dynamic = "force-static";
-export const metadata: Metadata = priceCapPageMetadata();
+
+export function generateMetadata(): Metadata {
+  return priceCapPageMetadata(new Date());
+}
 
 export default async function PriceCapPage() {
   const now = new Date();
@@ -62,7 +65,7 @@ export default async function PriceCapPage() {
 
   return (
     <>
-      <JsonLd data={priceCapJsonLd({ faqs })} />
+      <JsonLd data={priceCapJsonLd({ faqs, now })} />
       <SeoPage
         section="Explained"
         title={model.h1}

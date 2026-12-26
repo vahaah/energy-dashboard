@@ -7,7 +7,9 @@ describe("price cap page", () => {
     const source = readFileSync(resolve(import.meta.dirname, "./page.tsx"), "utf8");
     expect(source).toContain("export const revalidate = 3600");
     expect(source).toContain('export const dynamic = "force-static"');
-    expect(source).toContain("priceCapPageMetadata");
+    expect(source).toContain("generateMetadata");
+    expect(source).toContain("priceCapPageMetadata(new Date())");
+    expect(source).not.toContain("export const metadata");
     expect(source).toContain("priceCapPresentation");
     expect(source).toContain("PriceCapRatesSummary");
     expect(source).toContain("PriceCapBillEstimator");
