@@ -7,6 +7,7 @@ import { TableScroll } from "@/components/ui/table-scroll";
 import { OGL_V3_ATTRIBUTION, OGL_V3_LICENCE_URL } from "@/lib/attribution";
 import { datasetOrganisation, ORGANIZATION_ID, pageJsonLd } from "@/lib/jsonld";
 import { formatLondonDayMonthYear } from "@/lib/london-time";
+import { priceCapPeriodStatus, priceCapPeriodStatusLabel } from "@/lib/price-cap";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import {
   historyBillBars,
@@ -25,7 +26,7 @@ import {
 import { SITE_ORIGIN } from "@/lib/site";
 
 export const dynamic = "force-static";
-export const revalidate = 86_400;
+export const revalidate = 3600;
 
 const FAQS = [
   {
@@ -50,6 +51,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function PriceCapHistoryPage() {
+  const now = new Date();
   const file = loadPriceCapHistory();
   const url = `${SITE_ORIGIN}${PRICE_CAP_HISTORY_PATH}`;
   const first = file.periods[0];
@@ -150,6 +152,11 @@ export default function PriceCapHistoryPage() {
                 <tr key={period.from} className="border-t border-gray-alpha-400">
                   <th scope="row" className="py-3 pr-3 text-left font-medium">
                     {period.label}
+                    {priceCapPeriodStatusLabel(priceCapPeriodStatus(period.from, period.to, now)) ? (
+                      <span className="mt-1 block text-label-12 font-normal text-gray-900">
+                        {priceCapPeriodStatusLabel(priceCapPeriodStatus(period.from, period.to, now))}
+                      </span>
+                    ) : null}
                     <span className="mt-1 block text-label-12 font-normal text-gray-900">
                       {period.electricity_kwh.toLocaleString("en-GB")} kWh electricity, {period.gas_kwh.toLocaleString("en-GB")} kWh gas
                     </span>

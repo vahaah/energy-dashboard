@@ -1,3 +1,5 @@
+import { getLondonDate } from "@/lib/london-time";
+
 export const OFGEM_PRICE_CAP_HUB_URL =
   "https://www.ofgem.gov.uk/information-consumers/energy-advice-households/get-energy-price-cap-standing-charges-and-unit-rates-region";
 
@@ -125,12 +127,83 @@ export const PUBLISHED_PRICE_CAPS: PublishedPriceCap[] = [
     sourceUrl: "https://www.ofgem.gov.uk/press-release/energy-price-cap-will-rise-4-october-2026",
     sourceLabel: "Ofgem, 26 August 2026",
     notes: [
-      "Current cap. Typical dual-fuel Direct Debit household on the 2026 Typical Domestic Consumption Values.",
+      "Typical dual-fuel Direct Debit household on the 2026 Typical Domestic Consumption Values.",
     ],
   },
 ];
 
+/** October–December 2026 published cap. Use `priceCapInForce` for the London-date current cap. */
 export const CURRENT_PRICE_CAP = PUBLISHED_PRICE_CAPS[PUBLISHED_PRICE_CAPS.length - 1]!;
+
+export type PriceCapPeriodStatus = "current" | "previous" | "upcoming" | "past";
+
+export type PriceCapWindow = {
+  londonDate: string;
+  current: PublishedPriceCap;
+  previous: PublishedPriceCap | null;
+  upcoming: PublishedPriceCap | null;
+};
+
+export function priceCapWindow(
+  now: Date = new Date(),
+  next: January2027Cap | null = JANUARY_2027_PRICE_CAP,
+): PriceCapWindow {
+  const londonDate = getLondonDate(now);
+  const caps = visiblePriceCaps(next);
+  const current =
+    caps.find((cap) => cap.periodFrom <= londonDate && londonDate <= cap.periodTo) ??
+    [...caps].reverse().find((cap) => cap.periodFrom <= londonDate) ??
+    caps[0]!;
+  const previous = [...caps].reverse().find((cap) => cap.periodTo < current.periodFrom) ?? null;
+  const upcoming = caps.find((cap) => cap.periodFrom > londonDate) ?? null;
+  return { londonDate, current, previous, upcoming };
+}
+
+export function priceCapInForce(
+  now: Date = new Date(),
+  next: January2027Cap | null = JANUARY_2027_PRICE_CAP,
+): PublishedPriceCap {
+  return priceCapWindow(now, next).current;
+}
+
+export function priceCapPeriodStatus(
+  periodFrom: string,
+  periodTo: string,
+  now: Date = new Date(),
+  next: January2027Cap | null = JANUARY_2027_PRICE_CAP,
+): PriceCapPeriodStatus {
+  const window = priceCapWindow(now, next);
+  if (periodFrom === window.current.periodFrom && periodTo === window.current.periodTo) {
+    return "current";
+  }
+  if (window.previous && periodFrom === window.previous.periodFrom && periodTo === window.previous.periodTo) {
+    return "previous";
+  }
+  if (window.upcoming && periodFrom === window.upcoming.periodFrom && periodTo === window.upcoming.periodTo) {
+    return "upcoming";
+  }
+  if (periodTo < window.londonDate) {
+    return "past";
+  }
+  return "upcoming";
+}
+
+export function priceCapPeriodStatusLabel(status: PriceCapPeriodStatus): string | null {
+  switch (status) {
+    case "current":
+      return "Current";
+    case "previous":
+      return "Previous";
+    case "upcoming":
+      return "Upcoming";
+    case "past":
+      return null;
+    default: {
+      const exhaustive: never = status;
+      return exhaustive;
+    }
+  }
+}
 
 export type PriceCapFaq = { question: string; answer: string };
 
@@ -185,7 +258,39 @@ export type PriceCapPresentation = {
   llms: string;
   rates: PriceCapRatesView | null;
   home: PriceCapHomeCopy;
+  window: PriceCapWindow;
 };
+
+export type PriceCapBillFuel = "dual" | "electricity" | "gas";
+
+export type PriceCapBillEstimate = {
+  electricityGbp: number;
+  gasGbp: number;
+  annualGbp: number;
+  monthlyGbp: number;
+};
+
+/** Same nearest-pound rounding as the published typical bill. */
+export function estimatePriceCapBill(input: {
+  electricity: DirectDebitRate;
+  gas: DirectDebitRate;
+  electricityKwh: number;
+  gasKwh: number;
+  fuel: PriceCapBillFuel;
+}): PriceCapBillEstimate {
+  const electricityKwh = Number.isFinite(input.electricityKwh) ? Math.max(0, input.electricityKwh) : 0;
+  const gasKwh = Number.isFinite(input.gasKwh) ? Math.max(0, input.gasKwh) : 0;
+  const electricityGbp =
+    input.fuel === "gas" ? 0 : annualCapPounds(input.electricity, electricityKwh);
+  const gasGbp = input.fuel === "electricity" ? 0 : annualCapPounds(input.gas, gasKwh);
+  const annualGbp = electricityGbp + gasGbp;
+  return {
+    electricityGbp,
+    gasGbp,
+    annualGbp,
+    monthlyGbp: Math.round((annualGbp / 12) * 100) / 100,
+  };
+}
 
 const PENDING_TITLE = "Energy price cap January 2027: will bills go up? | Grid";
 const PENDING_DESCRIPTION =
@@ -356,12 +461,16 @@ function pendingAnswer(): string {
   return `Ofgem will announce the price cap for 1 January to 31 March 2027 on 25 November 2026. The current cap (1 October to 31 December 2026) is £1,723 a year for a typical dual-fuel Direct Debit household. Until Ofgem publishes that figure, Grid does not show a January 2027 cap. Source: Ofgem.`;
 }
 
-function pendingFaqs(): PriceCapFaq[] {
+function nowFaq(cap: PublishedPriceCap): PriceCapFaq {
+  return {
+    question: "How much is the price cap now?",
+    answer: `£${cap.typicalDualFuelDirectDebitGbp.toLocaleString("en-GB")} a year for a typical dual-fuel Direct Debit household (${cap.periodLabel}). Source: Ofgem.`,
+  };
+}
+
+function pendingFaqs(current: PublishedPriceCap = CURRENT_PRICE_CAP): PriceCapFaq[] {
   return [
-    {
-      question: "How much is the price cap now?",
-      answer: `£${CURRENT_PRICE_CAP.typicalDualFuelDirectDebitGbp.toLocaleString("en-GB")} a year for a typical dual-fuel Direct Debit household (${CURRENT_PRICE_CAP.periodLabel}). Source: Ofgem.`,
-    },
+    nowFaq(current),
     {
       question: "When is the January 2027 price cap announced?",
       answer:
@@ -395,9 +504,15 @@ function januaryHeading(nextPounds: number, currentPounds: number, formatted: st
   return `The January 2027 price cap is unchanged at ${formatted}.`;
 }
 
-export function priceCapPresentation(next: January2027Cap | null = JANUARY_2027_PRICE_CAP): PriceCapPresentation {
-  const currentPounds = CURRENT_PRICE_CAP.typicalDualFuelDirectDebitGbp;
-  const currentFormatted = formatCapPounds(currentPounds);
+export function priceCapPresentation(
+  next: January2027Cap | null = JANUARY_2027_PRICE_CAP,
+  now: Date = new Date(),
+): PriceCapPresentation {
+  const window = priceCapWindow(now, next);
+  const octoberPounds = CURRENT_PRICE_CAP.typicalDualFuelDirectDebitGbp;
+  const octoberFormatted = formatCapPounds(octoberPounds);
+  const inForce = window.current;
+  const inForceFormatted = formatCapPounds(inForce.typicalDualFuelDirectDebitGbp);
   if (!next) {
     return {
       title: PENDING_TITLE,
@@ -407,36 +522,40 @@ export function priceCapPresentation(next: January2027Cap | null = JANUARY_2027_
       updated: `Ofgem figures as published · Next announcement ${OFGEM_JAN_2027_ANNOUNCEMENT_LABEL}`,
       januaryParagraphs: [
         `Ofgem announces the January–March 2027 cap on ${OFGEM_JAN_2027_ANNOUNCEMENT_LABEL}. Grid is not showing a January 2027 figure until Ofgem publishes one.`,
-        `The current cap (${CURRENT_PRICE_CAP.periodLabel}) is ${currentFormatted} a year for a typical dual-fuel Direct Debit household.`,
+        `The current cap (${CURRENT_PRICE_CAP.periodLabel}) is ${octoberFormatted} a year for a typical dual-fuel Direct Debit household.`,
       ],
       unpublishedParagraph: `Ofgem announces the next cap, covering 1 January to 31 March 2027, on ${OFGEM_JAN_2027_ANNOUNCEMENT_LABEL}. That page may appear earlier. Grid is not showing a January 2027 figure, and this page does not forecast one.`,
-      faqs: pendingFaqs(),
+      faqs: pendingFaqs(inForce),
       og: {
         title: PENDING_H1,
         kicker: `Ofgem announces the next cap on ${OFGEM_JAN_2027_ANNOUNCEMENT_LABEL}.`,
         metrics: [
-          { label: "Current cap", value: currentFormatted },
+          { label: "Current cap", value: inForceFormatted },
           { label: "Next announcement", value: ukDateLabel(OFGEM_JAN_2027_ANNOUNCEMENT_DATE, "short") },
         ],
       },
       revision: "unpublished",
       caps: PUBLISHED_PRICE_CAPS,
-      llms: `Ofgem price cap: ${currentFormatted} a year (typical dual-fuel Direct Debit, ${CURRENT_PRICE_CAP.periodLabel}). Next cap announced ${OFGEM_JAN_2027_ANNOUNCEMENT_LABEL}.`,
+      llms: `Ofgem price cap: ${octoberFormatted} a year (typical dual-fuel Direct Debit, ${CURRENT_PRICE_CAP.periodLabel}). Next cap announced ${OFGEM_JAN_2027_ANNOUNCEMENT_LABEL}.`,
       rates: null,
       home: {
-        figure: `${currentFormatted} a year`,
+        figure: `${octoberFormatted} a year`,
         detail: `The January 2027 cap is announced on ${OFGEM_JAN_2027_ANNOUNCEMENT_LABEL}.`,
       },
+      window,
     };
   }
 
   const record = january2027Record(next);
   const formatted = formatCapPounds(record.typicalDualFuelDirectDebitGbp);
-  const rates = priceCapRatesView(next, currentPounds);
-  const h1 = januaryHeading(record.typicalDualFuelDirectDebitGbp, currentPounds, formatted);
-  const description = `Ofgem set the January–March 2027 cap at ${formatted} a year. The cap in force until 31 December 2026 is ${currentFormatted}. Typical dual-fuel Direct Debit.`;
+  const rates = priceCapRatesView(next, octoberPounds);
+  const h1 = januaryHeading(record.typicalDualFuelDirectDebitGbp, octoberPounds, formatted);
+  const januaryInForce = inForce.periodFrom === record.periodFrom;
+  const description = januaryInForce
+    ? `Ofgem set the January–March 2027 cap at ${formatted} a year. That cap is now in force. The previous cap was ${octoberFormatted}. Typical dual-fuel Direct Debit.`
+    : `Ofgem set the January–March 2027 cap at ${formatted} a year. The cap in force until 31 December 2026 is ${octoberFormatted}. Typical dual-fuel Direct Debit.`;
   const rise = rates
-    ? ` That is ${formatCapPounds(rates.changeGbp)} more than ${currentFormatted}. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
+    ? ` That is ${formatCapPounds(rates.changeGbp)} more than ${octoberFormatted}. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
     : "";
   const januaryElectricity = rates?.periods[1].electricity;
   const januaryGas = rates?.periods[1].gas;
@@ -444,55 +563,81 @@ export function priceCapPresentation(next: January2027Cap | null = JANUARY_2027_
     rates && januaryElectricity && januaryGas
       ? ` Direct Debit averages: electricity ${januaryElectricity.unit} and a standing charge of ${januaryElectricity.standing}; gas ${januaryGas.unit} and a standing charge of ${januaryGas.standing}. Electricity ${formatCapPounds(januaryElectricity.annualGbp)} plus gas ${formatCapPounds(januaryGas.annualGbp)} is ${formatted}.`
       : "";
+  const inForceSentence = januaryInForce
+    ? ` The cap now in force is ${formatted} (${record.periodLabel}). The previous cap (${CURRENT_PRICE_CAP.periodLabel}) was ${octoberFormatted}.`
+    : ` The cap in force until 31 December 2026 is ${octoberFormatted}.`;
+  const januaryFaqLead = januaryInForce
+    ? `${formatted} a year for a typical dual-fuel Direct Debit household (1 January to 31 March 2027), published by Ofgem on ${record.announcedLabel}. This is the cap now in force.`
+    : `${formatted} a year for a typical dual-fuel Direct Debit household (1 January to 31 March 2027), published by Ofgem on ${record.announcedLabel}.`;
+  const perKwhFaq: PriceCapFaq | null =
+    rates && januaryElectricity && januaryGas
+      ? {
+          question: "What are the January 2027 price cap unit rates per kWh?",
+          answer: `Great Britain Direct Debit averages for 1 January to 31 March 2027: electricity ${januaryElectricity.unit} and a standing charge of ${januaryElectricity.standing}; gas ${januaryGas.unit} and a standing charge of ${januaryGas.standing}. ${rates.vatNote} Source: Ofgem.`,
+        }
+      : null;
   return {
     title: `January 2027 energy price cap: ${formatted} | Grid`,
     description,
     h1,
-    answer: `Ofgem published the price cap for 1 January to 31 March 2027 at ${formatted} a year for a typical dual-fuel Direct Debit household on ${record.announcedLabel}.${rise} The cap in force until 31 December 2026 is ${currentFormatted}. Source: Ofgem.`,
+    answer: `Ofgem published the price cap for 1 January to 31 March 2027 at ${formatted} a year for a typical dual-fuel Direct Debit household on ${record.announcedLabel}.${rise}${inForceSentence} Source: Ofgem.`,
     updated: `Ofgem figures as published · January 2027 cap announced ${record.announcedLabel}`,
     januaryParagraphs: [
       `Ofgem published the cap for 1 January to 31 March 2027 at ${formatted} a year for a typical dual-fuel Direct Debit household on ${record.announcedLabel}.`,
       rates
-        ? `That is ${formatCapPounds(rates.changeGbp)} more than the ${currentFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
-        : `The cap in force until 31 December 2026 (${CURRENT_PRICE_CAP.periodLabel}) is ${currentFormatted} a year for the same household.`,
+        ? januaryInForce
+          ? `That is ${formatCapPounds(rates.changeGbp)} more than the ${octoberFormatted} cap for ${CURRENT_PRICE_CAP.periodLabel}. Ofgem calls this a ${rates.ofgemRisePercent}% rise. The January–March 2027 cap is now in force.`
+          : `That is ${formatCapPounds(rates.changeGbp)} more than the ${octoberFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
+        : januaryInForce
+          ? `The previous cap (${CURRENT_PRICE_CAP.periodLabel}) was ${octoberFormatted} a year for the same household.`
+          : `The cap in force until 31 December 2026 (${CURRENT_PRICE_CAP.periodLabel}) is ${octoberFormatted} a year for the same household.`,
       ...(rates ? [rates.context] : []),
     ],
     unpublishedParagraph: null,
     faqs: [
-      pendingFaqs()[0]!,
+      nowFaq(inForce),
       {
         question: "What is the January 2027 price cap?",
-        answer: `${formatted} a year for a typical dual-fuel Direct Debit household (1 January to 31 March 2027), published by Ofgem on ${record.announcedLabel}.${rateSentence}${rise} The cap in force until 31 December 2026 is ${currentFormatted}.${rates ? ` ${rates.vatNote}` : ""}`,
+        answer: `${januaryFaqLead}${rateSentence}${rise}${januaryInForce ? ` The previous cap was ${octoberFormatted}.` : ` The cap in force until 31 December 2026 is ${octoberFormatted}.`}${rates ? ` ${rates.vatNote}` : ""}`,
       },
-      ...pendingFaqs().slice(2),
+      ...(perKwhFaq ? [perKwhFaq] : []),
+      ...pendingFaqs(inForce).slice(2),
     ],
     og: {
       title: `January 2027 cap is ${formatted}`,
-      kicker: `Announced ${ukDateLabel(record.announcedOn, "short")}. In force until 31 December 2026: ${currentFormatted}.`,
+      kicker: januaryInForce
+        ? `Announced ${ukDateLabel(record.announcedOn, "short")}. Now in force: ${formatted}.`
+        : `Announced ${ukDateLabel(record.announcedOn, "short")}. In force until 31 December 2026: ${octoberFormatted}.`,
       metrics: [
         { label: "Jan–Mar 2027", value: formatted },
-        { label: "In force", value: currentFormatted },
+        { label: januaryInForce ? "Now in force" : "In force", value: januaryInForce ? formatted : octoberFormatted },
       ],
     },
     revision: `${record.announcedOn}-${record.typicalDualFuelDirectDebitGbp}`,
     caps: [...PUBLISHED_PRICE_CAPS, record],
     llms: rates
-      ? `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. That is ${formatCapPounds(rates.changeGbp)} more than the ${currentFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
-      : `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. The cap in force until 31 December 2026 is ${currentFormatted}.`,
+      ? `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. That is ${formatCapPounds(rates.changeGbp)} more than the ${octoberFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
+      : `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. The cap in force until 31 December 2026 is ${octoberFormatted}.`,
     rates,
     home: {
       figure: `${formatted} a year`,
       detail: rates
-        ? `${formatCapPounds(rates.changeGbp)} more than the ${currentFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
-        : `The cap in force until 31 December 2026 is ${currentFormatted}.`,
+        ? `${formatCapPounds(rates.changeGbp)} more than the ${octoberFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
+        : `The cap in force until 31 December 2026 is ${octoberFormatted}.`,
     },
+    window,
   };
 }
 
-const PRESENTATION = priceCapPresentation();
+const SEO_NOW = new Date("2026-12-26T12:00:00.000Z");
+const PRESENTATION = priceCapPresentation(JANUARY_2027_PRICE_CAP, SEO_NOW);
 
-export function priceCapAnswerFirst(): string {
-  return PRESENTATION.answer;
+export function priceCapAnswerFirst(now: Date = new Date()): string {
+  return priceCapPresentation(JANUARY_2027_PRICE_CAP, now).answer;
+}
+
+export function priceCapFaqs(now: Date = new Date()): PriceCapFaq[] {
+  return priceCapPresentation(JANUARY_2027_PRICE_CAP, now).faqs;
 }
 
 export const PRICE_CAP_FAQS = PRESENTATION.faqs;
