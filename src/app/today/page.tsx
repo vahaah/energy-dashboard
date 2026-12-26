@@ -13,6 +13,7 @@ import { peekOgCacheSnapshot } from "@/lib/og/peek";
 import { periodStartFromFacts, todayPageMetadata } from "@/lib/page-metadata";
 import { SITE_ORIGIN, TODAY_H1, TODAY_TITLE } from "@/lib/site";
 import { priceCapHomeCardCopy } from "@/lib/price-cap";
+import { PowerCutsHomeCard } from "@/components/power-cut-home-card";
 import { WarningsTodayCard } from "@/components/warnings/today-card";
 import { buildWarningsView } from "@/lib/warnings/present";
 import { loadWarningsArchive } from "@/lib/warnings/reader";
@@ -154,6 +155,8 @@ export default async function TodayPage() {
         <WarningsTodayCard
           view={warnings?.status === "ready" ? buildWarningsView(warnings.archive, now) : null}
         />
+
+        <PowerCutsHomeCard />
 
         <section>
           <h2 className="text-heading-24 text-gray-1000">Today, yesterday and the past 7 days</h2>

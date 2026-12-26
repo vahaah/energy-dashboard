@@ -140,6 +140,8 @@ describe("llms.txt", () => {
     expect(text).toContain("# Grid");
     expect(text).toContain("Last updated:");
     expect(text).toContain("https://grid.vahaah.com/today");
+    expect(text).toContain("https://grid.vahaah.com/power-cuts/uk-power-networks");
+    expect(text).toContain("26 December 2026");
     expect(text).toContain("https://grid.vahaah.com/api");
     expect(text).toContain("get_price_cap");
     expect(text).toContain("document.modelContext");

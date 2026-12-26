@@ -77,6 +77,7 @@ import { getLondonDate } from "@/lib/london-time";
 import { GenerationDesk, GenerationDeskSkeleton } from "@/components/generation-desk";
 import { BalancingHomeCard } from "@/components/balancing-home-card";
 import { PriceCapHomeCard } from "@/components/price-cap-home-card";
+import { PowerCutsHomeCard } from "@/components/power-cut-home-card";
 import type { HomeCardFile } from "@/lib/balancing/types";
 import { TodayMapCard } from "@/components/today-map-card";
 import { SectionBlock } from "@/components/section-block";
@@ -430,6 +431,7 @@ export function Dashboard({
         <TodayMapCard />
         <BalancingHomeCard card={balancingCard} />
         <PriceCapHomeCard />
+        <PowerCutsHomeCard />
 
         <SectionBlock
           id="section-price"
