@@ -16,6 +16,7 @@ import {
   visiblePriceCaps,
   JANUARY_2027_PRICE_CAP,
   CURRENT_PRICE_CAP,
+  priceCapInForce,
 } from "@/lib/price-cap";
 import { CLIENT_QUERY_MAX_AGE_MS } from "@/lib/client-query";
 import type { ProjectSearchRow } from "@/lib/search/project-index";
@@ -220,23 +221,24 @@ export function createWebMcpHandlers(deps: WebMcpDeps, registration?: AbortSigna
       }
       const next = JANUARY_2027_PRICE_CAP;
       const january = next ? january2027Record(next) : null;
+      const current = priceCapInForce(deps.now(), next);
       const rates = next ? priceCapRatesView(next, CURRENT_PRICE_CAP.typicalDualFuelDirectDebitGbp) : null;
       return toolResult(
         "get_price_cap",
         retrievedAt,
         [
-          { name: "Ofgem", attribution: "Source: Ofgem.", url: january?.sourceUrl ?? CURRENT_PRICE_CAP.sourceUrl },
+          { name: "Ofgem", attribution: "Source: Ofgem.", url: january?.sourceUrl ?? current.sourceUrl },
           ...(rates ? [{ name: "Ofgem", attribution: "Source: Ofgem.", url: rates.ratesUrl }] : []),
         ],
         {
-          current: CURRENT_PRICE_CAP,
+          current,
           published: visiblePriceCaps(),
           january2027: january ? { ...january, rates } : null,
           nextAnnouncementDate: OFGEM_JAN_2027_ANNOUNCEMENT_DATE,
           nextAnnouncementLabel: OFGEM_JAN_2027_ANNOUNCEMENT_LABEL,
           observationWindow: PRICE_CAP_OBSERVATION_WINDOW,
           hubUrl: OFGEM_PRICE_CAP_HUB_URL,
-          sentence: priceCapAnswerFirst(),
+          sentence: priceCapAnswerFirst(deps.now()),
         },
         january ? null : "Grid does not show a January 2027 cap until Ofgem publishes that figure.",
       );

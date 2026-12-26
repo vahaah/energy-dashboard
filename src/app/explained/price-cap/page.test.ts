@@ -5,10 +5,22 @@ import { describe, expect, it } from "vitest";
 describe("price cap page", () => {
   it("renders the January 2027 rates from the model, with no pending copy", () => {
     const source = readFileSync(resolve(import.meta.dirname, "./page.tsx"), "utf8");
-    expect(source).toContain("export const revalidate = 86_400");
+    expect(source).toContain("export const revalidate = 3600");
     expect(source).toContain('export const dynamic = "force-static"');
-    expect(source).toContain("priceCapPageMetadata");
+    expect(source).toContain("generateMetadata");
+    expect(source).toContain("priceCapPageMetadata(new Date())");
+    expect(source).not.toContain("export const metadata");
     expect(source).toContain("priceCapPresentation");
+    expect(source).toContain("PriceCapRatesSummary");
+    expect(source).toContain("PriceCapBillEstimator");
+    expect(source).toContain("PriceCapRegionalRates");
+    expect(source).toContain("/explained/price-cap/history");
+    const summary = readFileSync(
+      resolve(process.cwd(), "src/components/price-cap/rates-summary.tsx"),
+      "utf8",
+    );
+    expect(summary).toContain("January 2027 price cap per kWh");
+    expect(summary).toContain("january.electricity.unit");
     expect(source).toContain("share=");
     expect(source).toContain("January 2027 energy price cap");
     expect(source).toContain("model.rates");

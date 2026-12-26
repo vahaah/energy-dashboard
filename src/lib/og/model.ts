@@ -31,7 +31,7 @@ import { DNO_ATTRIBUTION, osBasemapAttribution } from "@/lib/map/constants";
 import { formatLondonCiteDate, parseUtcDateTime } from "@/lib/london-time";
 import { FOCUS_PAGE_COPY, isDashboardFocus } from "@/lib/page-metadata";
 import type { OgCacheSnapshot } from "@/lib/og/peek";
-import { priceCapPresentation } from "@/lib/price-cap";
+import { JANUARY_2027_PRICE_CAP, priceCapPresentation } from "@/lib/price-cap";
 import { OG_CACHE_CONTROL, OG_HOURLY_CACHE_CONTROL, OG_SETTLEMENT_CACHE_CONTROL, SITE_ORIGIN } from "@/lib/site";
 
 export const OG_PAGE_IDS = [
@@ -133,7 +133,18 @@ export function gridEyebrow(section?: string): string {
   return section ? `Grid${OG_EYEBROW_SEPARATOR}${section}` : "Grid";
 }
 
-const priceCap = priceCapPresentation();
+function priceCapCard(now: Date = new Date()) {
+  const priceCap = priceCapPresentation(JANUARY_2027_PRICE_CAP, now);
+  return {
+    eyebrow: gridEyebrow("Price cap"),
+    title: priceCap.og.title,
+    kicker: priceCap.og.kicker,
+    metrics: priceCap.og.metrics,
+    mix: [] as OgCard["mix"],
+    stamp: null,
+    source: "Ofgem",
+  };
+}
 
 const LEGAL_CARDS: Record<Exclude<OgPageId, "records" | "pipeline">, Omit<OgCard, "cached">> = {
   today: {
@@ -149,15 +160,7 @@ const LEGAL_CARDS: Record<Exclude<OgPageId, "records" | "pipeline">, Omit<OgCard
     stamp: null,
     source: OG_TODAY_SOURCES,
   },
-  "price-cap": {
-    eyebrow: gridEyebrow("Price cap"),
-    title: priceCap.og.title,
-    kicker: priceCap.og.kicker,
-    metrics: priceCap.og.metrics,
-    mix: [],
-    stamp: null,
-    source: "Ofgem",
-  },
+  "price-cap": priceCapCard(new Date("2026-12-26T12:00:00.000Z")),
   methodology: {
     eyebrow: gridEyebrow("Methodology"),
     title: "How Grid's numbers are made",
@@ -411,10 +414,11 @@ function pageCard(page: OgPageId, snapshot: OgCacheSnapshot): OgCard {
       return todayCard(snapshot);
     case "gas":
       return gasCard(snapshot);
+    case "price-cap":
+      return { ...priceCapCard(), cached: true };
     case "privacy":
     case "terms":
     case "data-sources":
-    case "price-cap":
     case "methodology":
     case "api":
     case "gas-system":
