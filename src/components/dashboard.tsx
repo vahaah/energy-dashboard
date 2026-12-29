@@ -171,6 +171,8 @@ export function Dashboard({
   const carbonPeriod = effectiveBlockPeriod(period, urlState.carbonPeriod);
 
   const dayQueryDate = queryDateForPeriod("day", urlState.date, todayDate);
+  const sharePath = shareFocusPath(focus, { date: dayQueryDate, period });
+  const shareUrl = `${SITE_ORIGIN}${sharePath}`;
   if (initialPayload && dayQueryDate === null) {
     seedQuery(dashboardQueryKey("day", null), hydrateDashboardPayload(initialPayload));
   }
@@ -328,10 +330,7 @@ export function Dashboard({
         stale={facts.isStale}
         copied={copied}
         onShare={() => {
-          const url = `${window.location.origin}${shareFocusPath(focus, {
-            date: dayQueryDate,
-            period,
-          })}`;
+          const url = `${window.location.origin}${sharePath}`;
           void shareOrCopy(url, document.title).then((result) => {
             if (result !== "copied") {
               return;
@@ -366,12 +365,12 @@ export function Dashboard({
           }
         />
         <ShareKit
-          url={`${SITE_ORIGIN}/`}
+          url={shareUrl}
           title={HOME_TITLE}
-          citation={`Grid, "What's powering electricity in Great Britain?", grid.vahaah.com${facts.stamp ? `, ${facts.stamp}` : ""}. Data: Elexon BMRS, NESO.`}
+          citation={`Grid, "What's powering electricity in Great Britain?", ${shareUrl.replace("https://", "")}${facts.stamp ? `, ${facts.stamp}` : ""}. Data: Elexon BMRS, NESO.`}
           imageUrl={homepageOgImage(initialPayload).url}
-          imageFilename={sharePngFilename("home", todayDate)}
-          sourceLine={shareSourceLine("Elexon and NESO data", facts.stamp ?? facts.headerStamp, "/")}
+          imageFilename={sharePngFilename("home", dayQueryDate ?? todayDate)}
+          sourceLine={shareSourceLine("Elexon and NESO data", facts.stamp ?? facts.headerStamp, shareUrl)}
         />
         <JumpTo
           items={[

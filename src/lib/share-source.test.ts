@@ -9,6 +9,15 @@ describe("share source line", () => {
     expect(shareSourceLine("Ofgem", "", "/explained/price-cap")).toBe(
       "Source: Ofgem — https://grid.vahaah.com/explained/price-cap",
     );
+    expect(
+      shareSourceLine(
+        "Elexon and NESO data",
+        "20 Nov 2026, 10:30 GMT",
+        "https://grid.vahaah.com/share/overview?date=2026-11-20&period=week",
+      ),
+    ).toBe(
+      "Source: Elexon and NESO data, 20 Nov 2026, 10:30 GMT — https://grid.vahaah.com/share/overview?date=2026-11-20&period=week",
+    );
   });
 
   it("names downloaded PNGs without spaces", () => {

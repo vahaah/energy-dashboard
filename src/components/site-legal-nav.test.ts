@@ -24,6 +24,11 @@ describe("legal nav", () => {
     expect(generationDesk).toContain("captionGeneration(neso)");
     expect(dashboard).toContain("captionGeneration(isNesoPeriod(mixPeriod))");
     expect(dashboard).toContain("shareFocusPath(focus,");
+    expect(dashboard).toContain("const sharePath = shareFocusPath(focus, { date: dayQueryDate, period })");
+    expect(dashboard).toContain("url={shareUrl}");
+    expect(dashboard).toContain("shareSourceLine(\"Elexon and NESO data\", facts.stamp ?? facts.headerStamp, shareUrl)");
+    expect(dashboard).toContain("`${window.location.origin}${sharePath}`");
+    expect(dashboard).not.toContain('url={`${SITE_ORIGIN}/`}');
     expect(dashboard).toContain("shareOrCopy");
     expect(dashboard).not.toContain("window.location.href");
     expect(dashboard).toContain("captionElexon()");
