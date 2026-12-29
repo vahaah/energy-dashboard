@@ -10,7 +10,8 @@ import { formatHeadlineGw } from "@/lib/facts";
 import { todayJsonLd } from "@/lib/jsonld";
 import { addUtcDays, formatLondonDayMonthYear } from "@/lib/london-time";
 import { peekOgCacheSnapshot } from "@/lib/og/peek";
-import { periodStartFromFacts, todayPageMetadata } from "@/lib/page-metadata";
+import { periodStartFromFacts, todayOgImagePath, todayPageMetadata } from "@/lib/page-metadata";
+import { sharePngFilename, shareSourceLine } from "@/lib/share-source";
 import { SITE_ORIGIN, TODAY_H1, TODAY_TITLE } from "@/lib/site";
 import { priceCapHomeCardCopy } from "@/lib/price-cap";
 import { PowerCutsHomeCard } from "@/components/power-cut-home-card";
@@ -46,6 +47,9 @@ export default async function TodayPage() {
   const faqs = todayFaqs(model);
   const cite = todayCitePlainText(model);
   const dateModified = model.dateModified ?? undefined;
+  const ogSnapshot = await peekOgCacheSnapshot();
+  const todayStamp =
+    model.untilClock != null ? `${model.dateLabel}, ${model.untilClock}` : model.dateLabel;
 
   return (
     <>
@@ -70,7 +74,13 @@ export default async function TodayPage() {
           )
         }
         citation={todayCitation(model, now)}
-        share={{ url: `${SITE_ORIGIN}/today`, title: TODAY_TITLE }}
+        share={{
+          url: `${SITE_ORIGIN}/today`,
+          title: TODAY_TITLE,
+          imageUrl: todayOgImagePath(periodStartFromFacts(ogSnapshot.facts)),
+          imageFilename: sharePngFilename("today", model.londonDate),
+          sourceLine: shareSourceLine("Elexon and NESO data", todayStamp, "/today"),
+        }}
         updated={
           model.untilDatetime && model.untilClock ? (
             <p className="text-label-13 text-gray-900">

@@ -23,6 +23,6 @@ export async function renderOgImageResponse(
   variant: OgVariant,
   snapshot?: OgCacheSnapshot
 ): Promise<ImageResponse> {
-  const card = buildOgCard(variant, snapshot ?? (await peekOgCacheSnapshot()));
+  const card = buildOgCard(variant, snapshot ?? (await peekOgCacheSnapshot()), new Date());
   return renderPreparedOgCard(card, ogCacheControl(variant));
 }

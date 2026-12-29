@@ -58,10 +58,10 @@ export function SiteHeader({
             onClick={onShare}
             aria-live="polite"
             aria-label={copied ? "Copied" : "Share"}
-            className="hidden min-h-11 items-center justify-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-3 text-label-13 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none min-[1280px]:inline-flex"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-3 text-label-13 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none"
           >
             {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-            {copied ? "Copied" : "Share"}
+            <span className="hidden min-[400px]:inline">{copied ? "Copied" : "Share"}</span>
           </button>
           <ThemeToggle />
         </>

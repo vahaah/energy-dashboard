@@ -344,7 +344,7 @@ export function priceCapPageMetadata(now: Date = new Date()): Metadata {
     title: PRICE_CAP_TITLE,
     description: priceCapDescription(now),
     path: "/explained/price-cap",
-    imagePath: priceCapOgImagePath(),
+    imagePath: priceCapOgImagePath(now),
     imageAlt: PRICE_CAP_TITLE,
     openGraphType: "article",
     publishedTime: PUBLISHED_PRICE_CAPS[0]?.announcedOn,

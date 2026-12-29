@@ -63,6 +63,15 @@ const CONTENT_FILES: Record<string, readonly string[]> = {
   "/changes": ["src/app/changes/page.tsx", "data/catalogue/change_events.json"],
   "/records": ["src/app/records/page.tsx", "src/lib/records-standfirst.ts", "src/lib/site.ts"],
   "/explained/price-cap": ["src/app/explained/price-cap/page.tsx", "src/lib/price-cap.ts", "src/lib/site.ts"],
+  "/explained/price-cap/history": [
+    "src/app/explained/price-cap/history/page.tsx",
+    "src/lib/price-cap-history.ts",
+    "data/explained/price-cap-history.json",
+  ],
+  "/power-cuts/reliability": [
+    "src/app/power-cuts/reliability/page.tsx",
+    "src/lib/power-cuts/reliability.ts",
+  ],
   "/explained/grid-margin-notices": ["src/app/explained/grid-margin-notices/page.tsx", "src/lib/warnings/copy.ts"],
   "/system/warnings": ["src/app/system/warnings/page.tsx", "tests/fixtures/warnings/archive.json"],
   "/prices/gas": ["src/app/prices/gas/page.tsx", "src/lib/gas-page.ts", "src/lib/site.ts"],

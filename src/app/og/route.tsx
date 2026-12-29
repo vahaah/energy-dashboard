@@ -1,7 +1,7 @@
 import { renderOgImageResponse } from "@/lib/og/response";
 import { parseOgVariant } from "@/lib/og/model";
 
-export const revalidate = 86_400;
+export const revalidate = 3600;
 
 export async function GET(request: Request) {
   const url = new URL(request.url);

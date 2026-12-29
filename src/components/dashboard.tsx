@@ -71,7 +71,7 @@ import { getLatestFacts } from "@/lib/facts";
 import { HomepageBriefing } from "@/components/homepage-briefing";
 import { HOME_H1, historicalHomepageH1, type HomepageCite } from "@/lib/homepage-briefing";
 import { PeriodTabs } from "@/components/period-tabs";
-import { shareFocusPath } from "@/lib/page-metadata";
+import { homepageOgImage, shareFocusPath } from "@/lib/page-metadata";
 import { shareOrCopy } from "@/components/share-button";
 import { getLondonDate } from "@/lib/london-time";
 import { GenerationDesk, GenerationDeskSkeleton } from "@/components/generation-desk";
@@ -81,7 +81,9 @@ import { PowerCutsHomeCard } from "@/components/power-cut-home-card";
 import type { HomeCardFile } from "@/lib/balancing/types";
 import { TodayMapCard } from "@/components/today-map-card";
 import { SectionBlock } from "@/components/section-block";
-import { SITE_ORIGIN } from "@/lib/site";
+import { sharePngFilename, shareSourceLine } from "@/lib/share-source";
+import { HOME_TITLE, SITE_ORIGIN } from "@/lib/site";
+import { ShareKit } from "@/components/share-kit";
 import { SiteHeader } from "@/components/site-header";
 import { TimeRangeSelector } from "@/components/time-range-selector";
 import { GbGasSapCard } from "@/components/gb-gas-sap-card";
@@ -169,6 +171,8 @@ export function Dashboard({
   const carbonPeriod = effectiveBlockPeriod(period, urlState.carbonPeriod);
 
   const dayQueryDate = queryDateForPeriod("day", urlState.date, todayDate);
+  const sharePath = shareFocusPath(focus, { date: dayQueryDate, period });
+  const shareUrl = `${SITE_ORIGIN}${sharePath}`;
   if (initialPayload && dayQueryDate === null) {
     seedQuery(dashboardQueryKey("day", null), hydrateDashboardPayload(initialPayload));
   }
@@ -326,10 +330,7 @@ export function Dashboard({
         stale={facts.isStale}
         copied={copied}
         onShare={() => {
-          const url = `${window.location.origin}${shareFocusPath(focus, {
-            date: dayQueryDate,
-            period,
-          })}`;
+          const url = `${window.location.origin}${sharePath}`;
           void shareOrCopy(url, document.title).then((result) => {
             if (result !== "copied") {
               return;
@@ -362,6 +363,14 @@ export function Dashboard({
               }}
             />
           }
+        />
+        <ShareKit
+          url={shareUrl}
+          title={HOME_TITLE}
+          citation={`Grid, "What's powering electricity in Great Britain?", ${shareUrl.replace("https://", "")}${facts.stamp ? `, ${facts.stamp}` : ""}. Data: Elexon BMRS, NESO.`}
+          imageUrl={homepageOgImage(initialPayload).url}
+          imageFilename={sharePngFilename("home", dayQueryDate ?? todayDate)}
+          sourceLine={shareSourceLine("Elexon and NESO data", facts.stamp ?? facts.headerStamp, shareUrl)}
         />
         <JumpTo
           items={[

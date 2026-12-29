@@ -21,11 +21,13 @@ import {
   JANUARY_2027_PRICE_CAP,
   OFGEM_PRICE_CAP_HUB_URL,
   PRICE_CAP_OBSERVATION_WINDOW,
+  priceCapOgImagePath,
   priceCapPeriodStatus,
   priceCapPeriodStatusLabel,
   priceCapPresentation,
 } from "@/lib/price-cap";
 import { PRICE_CAP_REGIONS_JAN_2027 } from "@/lib/price-cap-regions";
+import { sharePngFilename, shareSourceLine } from "@/lib/share-source";
 import { PRICE_CAP_TITLE, SITE_ORIGIN } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -72,7 +74,13 @@ export default async function PriceCapPage() {
         breadcrumb={[{ label: "Explained" }, { label: "Price cap" }]}
         cite={<p data-cite>{cite}</p>}
         citation={`Grid, "${PRICE_CAP_TITLE.replace(" | Grid", "")}", grid.vahaah.com/explained/price-cap, accessed ${formatLondonDayMonthYear(getLondonDate(new Date()))}. Data: Ofgem.`}
-        share={{ url: `${SITE_ORIGIN}/explained/price-cap`, title: PRICE_CAP_TITLE }}
+        share={{
+          url: `${SITE_ORIGIN}/explained/price-cap`,
+          title: PRICE_CAP_TITLE,
+          imageUrl: priceCapOgImagePath(now),
+          imageFilename: sharePngFilename("price-cap"),
+          sourceLine: shareSourceLine("Ofgem", formatLondonDayMonthYear(getLondonDate(now)), "/explained/price-cap"),
+        }}
         updated={
           <p className="text-label-13 text-gray-900">{model.updated}</p>
         }

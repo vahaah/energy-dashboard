@@ -117,9 +117,16 @@ describe("sitemap", () => {
     expect(lastModifiedForPath("/changes", stamps)).toBeUndefined();
     expect(pageLastModified("", stamps)?.getTime()).toBeGreaterThanOrEqual(grid.getTime());
     expect(pageLastModified("/today", stamps)?.getTime()).toBeGreaterThanOrEqual(grid.getTime());
-    expect(pageLastModified("/explained/price-cap", stamps)?.toISOString()).toBe("2026-11-25T00:00:00.000Z");
-    expect(pageLastModified("/explained/price-cap/history", {})?.toISOString()).toBe("2026-11-25T00:00:00.000Z");
-    expect(pageLastModified("/power-cuts/reliability", {})?.toISOString()).toBe("2026-01-15T00:00:00.000Z");
+    expect(pageLastModified("/explained/price-cap", stamps)?.getTime()).toBeGreaterThan(
+      Date.parse("2026-11-25T00:00:00.000Z"),
+    );
+    expect(pageLastModified("/explained/price-cap/history", {})?.getTime()).toBeGreaterThan(
+      Date.parse("2026-11-25T00:00:00.000Z"),
+    );
+    expect(pageLastModified("/power-cuts/reliability", {})?.getTime()).toBeGreaterThan(
+      Date.parse("2026-01-15T00:00:00.000Z"),
+    );
+    expect(pageLastModified("/explained/grid-margin-notices", {})).toBeInstanceOf(Date);
     expect(pageLastModified("/power-cuts", {})?.getTime()).toBeGreaterThanOrEqual(Date.parse("2026-01-15T00:00:00.000Z"));
     expect(pageLastModified("/power-cuts/uk-power-networks", {})?.getTime()).toBeGreaterThanOrEqual(
       Date.parse("2026-01-15T00:00:00.000Z"),

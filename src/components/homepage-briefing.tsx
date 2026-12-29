@@ -30,7 +30,7 @@ export function HomepageBriefing({
       </div>
       <p className="mt-3 max-w-3xl text-copy-16">
         <Link href="/today" className="text-blue-700 underline-offset-2 hover:underline">
-          Today&apos;s generation mix and the live wholesale electricity price
+          Today&apos;s generation mix and the half-hourly wholesale electricity price
         </Link>
       </p>
       {showCite ? <HomepageCiteParagraph cite={cite} /> : null}

@@ -343,6 +343,26 @@ describe("og model", () => {
     expect(importing.reduce((sum, share) => sum + share.sharePct, 0)).toBeCloseTo(100, 5);
   });
 
+  it("flips the price-cap OG kicker at 00:00 UTC on 1 January 2027", () => {
+    const before = buildOgCard(
+      { kind: "page", page: "price-cap" },
+      snapshot,
+      new Date("2026-12-31T23:59:59.000Z"),
+    );
+    const after = buildOgCard(
+      { kind: "page", page: "price-cap" },
+      snapshot,
+      new Date("2027-01-01T00:00:00.000Z"),
+    );
+    expect(before.kicker).toContain("In force until 31 December 2026");
+    expect(before.kicker).toContain("£1,723");
+    expect(after.kicker).toContain("Now in force");
+    expect(after.kicker).toContain("£2,166");
+    expect(after.kicker).not.toContain("In force until 31 December 2026");
+    expect(after.source).toBe("Ofgem");
+    expect(after.stamp).toBeTruthy();
+  });
+
   it("caches today and gas for an hour and other images for a day", () => {
     expect(ogCacheControl({ kind: "page", page: "today" })).toBe(OG_HOURLY_CACHE_CONTROL);
     expect(ogCacheControl({ kind: "page", page: "price-cap" })).toBe(OG_HOURLY_CACHE_CONTROL);

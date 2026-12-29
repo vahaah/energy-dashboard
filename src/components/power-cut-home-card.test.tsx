@@ -13,6 +13,7 @@ describe("power cuts home card", () => {
     expect(html).toContain('href="/power-cuts/uk-power-networks"');
     expect(html).toContain('href="/power-cuts/national-grid-electricity-distribution"');
     expect(html).toContain('href="/power-cuts/northern-powergrid"');
+    expect(html).toContain('href="/power-cuts/reliability"');
     expect(html).toContain("UK Power Networks");
     expect(html).toContain("National Grid Electricity Distribution");
     expect(html).toContain("Northern Powergrid");

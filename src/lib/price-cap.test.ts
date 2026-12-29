@@ -83,8 +83,9 @@ describe("published price caps", () => {
       { label: "Jan–Mar 2027", value: "£2,166" },
       { label: "In force", value: "£1,723" },
     ]);
-    expect(priceCapOgImagePath()).toBe("/og?page=price-cap&v=2026-11-25-2166");
-    expect(priceCapOgImagePath()).not.toContain("pending");
+    expect(priceCapOgImagePath(BEFORE_CHANGEOVER)).toBe("/og?page=price-cap&v=2026-11-25-2166-2026-10-01");
+    expect(priceCapOgImagePath(AFTER_CHANGEOVER)).toBe("/og?page=price-cap&v=2026-11-25-2166-2027-01-01");
+    expect(priceCapOgImagePath(BEFORE_CHANGEOVER)).not.toContain("pending");
     expect(priceCapLlmsLine()).toContain("£2,166");
     expect(priceCapLlmsLine()).toContain("£443");
 

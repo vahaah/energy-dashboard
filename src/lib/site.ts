@@ -7,7 +7,7 @@ export const SITE_NAME = "Grid";
 
 export const HOME_TITLE = "What's powering electricity in Great Britain? | Grid";
 export const HOME_DESCRIPTION =
-  "Live GB electricity mix, carbon intensity, demand and wholesale prices. Free, updated hourly from Elexon, NESO and Sheffield Solar, each figure sourced.";
+  "Half-hourly GB electricity mix, carbon intensity, demand and wholesale prices. Updated hourly from Elexon, NESO and Sheffield Solar, each figure sourced.";
 
 export const RECORDS_TITLE = "GB electricity records: wind, carbon, renewables | Grid";
 export const RECORDS_DESCRIPTION =
@@ -15,7 +15,7 @@ export const RECORDS_DESCRIPTION =
 
 export const TODAY_TITLE = "GB electricity today: live mix and wholesale price | Grid";
 export const TODAY_DESCRIPTION =
-  "Live GB electricity mix today: wind, gas, nuclear, solar and imports, plus carbon intensity and the Elexon wholesale market price. Free, updated hourly.";
+  "Half-hourly GB electricity mix today: wind, gas, nuclear, solar and imports, plus carbon intensity and the Elexon wholesale market price. Updated hourly.";
 export const TODAY_H1 = "GB electricity today";
 
 export const PRICE_CAP_TITLE = priceCapTitle();
