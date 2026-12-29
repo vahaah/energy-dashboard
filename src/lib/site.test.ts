@@ -38,7 +38,11 @@ describe("SEO titles and descriptions", () => {
     expect(RECORDS_TITLE).toBe("GB electricity records: wind, carbon, renewables | Grid");
     expect(TODAY_TITLE).toBe("GB electricity today: live mix and wholesale price | Grid");
     expect(PRICE_CAP_TITLE).toBe("January 2027 energy price cap: £2,166 | Grid");
-    expect(HOME_DESCRIPTION).toContain("Live GB electricity mix");
+    expect(HOME_DESCRIPTION).toContain("Half-hourly GB electricity mix");
+    expect(HOME_DESCRIPTION).not.toMatch(/\blive\b/i);
+    expect(HOME_DESCRIPTION).not.toMatch(/real-time/i);
+    expect(TODAY_DESCRIPTION).not.toMatch(/\blive\b/i);
+    expect(TODAY_DESCRIPTION).not.toMatch(/real-time/i);
     expect(HOME_DESCRIPTION).toContain("wholesale prices");
     expect(TODAY_DESCRIPTION).toContain("Elexon wholesale market price");
     expect(PRICE_CAP_DESCRIPTION).toContain("£2,166");

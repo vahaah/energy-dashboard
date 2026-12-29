@@ -141,7 +141,7 @@ function priceCapCard(now: Date = new Date()) {
     kicker: priceCap.og.kicker,
     metrics: priceCap.og.metrics,
     mix: [] as OgCard["mix"],
-    stamp: null,
+    stamp: formatLondonCiteDate(now),
     source: "Ofgem",
   };
 }
@@ -375,10 +375,10 @@ export function parseOgVariant(input: {
   return { kind: "focus", focus: parseOgFocus(input.focus ?? null) };
 }
 
-export function buildOgCard(variant: OgVariant, snapshot: OgCacheSnapshot): OgCard {
+export function buildOgCard(variant: OgVariant, snapshot: OgCacheSnapshot, now: Date = new Date()): OgCard {
   switch (variant.kind) {
     case "page":
-      return finishCard(pageCard(variant.page, snapshot));
+      return finishCard(pageCard(variant.page, snapshot, now));
     case "focus":
       return finishCard(focusCard(variant.focus, snapshot));
     case "asset":
@@ -406,7 +406,7 @@ function pipelineCard(): OgCard {
   };
 }
 
-function pageCard(page: OgPageId, snapshot: OgCacheSnapshot): OgCard {
+function pageCard(page: OgPageId, snapshot: OgCacheSnapshot, now: Date): OgCard {
   switch (page) {
     case "records":
       return recordsCard(snapshot.records, true);
@@ -415,7 +415,7 @@ function pageCard(page: OgPageId, snapshot: OgCacheSnapshot): OgCard {
     case "gas":
       return gasCard(snapshot);
     case "price-cap":
-      return { ...priceCapCard(), cached: true };
+      return { ...priceCapCard(now), cached: true };
     case "privacy":
     case "terms":
     case "data-sources":

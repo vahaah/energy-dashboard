@@ -1,5 +1,6 @@
 /** Static homepage and today links. Keep this file free of the power-cuts reader. */
 export const POWER_CUTS_HOME_PATH = "/power-cuts";
+export const POWER_CUTS_RELIABILITY_PATH = "/power-cuts/reliability";
 
 export const POWER_CUTS_HOME_SUMMARY =
   "Check reported power cuts by postcode or area. If your power is off, call 105.";

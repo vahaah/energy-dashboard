@@ -22,7 +22,7 @@ import { getSettlementPeriod } from "@/lib/settlement-period";
 import type { EnergySnapshot, Generation5min } from "@/lib/types";
 
 export const TODAY_STANDFIRST =
-  "This page shows today's generation mix and the live wholesale electricity price.";
+  "This page shows today's generation mix and the half-hourly wholesale electricity price.";
 
 export const TODAY_CITE_SOURCES =
   "Sources: Elexon (BMRS), NESO (embedded), Carbon Intensity API, solar (PV Live estimate). Grid refreshes every hour.";

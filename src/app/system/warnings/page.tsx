@@ -4,6 +4,7 @@ import { SeoPage } from "@/components/seo-page";
 import { datasetOrganisation, pageJsonLd } from "@/lib/jsonld";
 import { formatLondonDayMonthYear, getLondonDate } from "@/lib/london-time";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { sharePngFilename, shareSourceLine } from "@/lib/share-source";
 import { SITE_ORIGIN } from "@/lib/site";
 import { ELEXON_BMRS_LICENCE_URL } from "@/lib/attribution";
 import {
@@ -51,7 +52,13 @@ export default async function WarningsPage() {
         breadcrumb={[{ label: "System" }, { label: "Warnings" }]}
         cite={<p>{WARNINGS_STANDFIRST}</p>}
         citation={`Grid, "GB grid warnings and margin notices", grid.vahaah.com/system/warnings, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${attribution}`}
-        share={{ url: `${SITE_ORIGIN}/system/warnings`, title: WARNINGS_TITLE }}
+        share={{
+          url: `${SITE_ORIGIN}/system/warnings`,
+          title: WARNINGS_TITLE,
+          imageUrl: "/system/warnings/opengraph-image",
+          imageFilename: sharePngFilename("warnings"),
+          sourceLine: shareSourceLine("Elexon BMRS", formatLondonDayMonthYear(getLondonDate(now)), "/system/warnings"),
+        }}
         updated={<p className="text-label-13 text-gray-900">{WARNINGS_UNAVAILABLE}</p>}
       >
         <p className="max-w-3xl text-copy-16 text-pretty text-gray-1000" data-warnings-status="unavailable">
@@ -114,7 +121,13 @@ export default async function WarningsPage() {
       })}
       cite={<p>{WARNINGS_STANDFIRST}</p>}
       citation={`Grid, "GB grid warnings and margin notices", grid.vahaah.com/system/warnings, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${attribution}`}
-      share={{ url: `${SITE_ORIGIN}/system/warnings`, title: WARNINGS_TITLE }}
+      share={{
+        url: `${SITE_ORIGIN}/system/warnings`,
+        title: WARNINGS_TITLE,
+        imageUrl: "/system/warnings/opengraph-image",
+        imageFilename: sharePngFilename("warnings"),
+        sourceLine: shareSourceLine("Elexon BMRS", view.updated, "/system/warnings"),
+      }}
       showContinue={false}
       updated={
         <p className="text-label-13 text-gray-900">

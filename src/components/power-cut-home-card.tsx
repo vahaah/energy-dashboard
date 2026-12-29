@@ -4,6 +4,7 @@ import {
   POWER_CUTS_HOME_PATH,
   POWER_CUTS_HOME_SUMMARY,
   POWER_CUTS_OPERATOR_LINKS,
+  POWER_CUTS_RELIABILITY_PATH,
 } from "@/lib/power-cut-home-links";
 
 const CHECK_LINK =
@@ -30,6 +31,11 @@ export function PowerCutsHomeCard() {
           </li>
         ))}
       </ul>
+      <p className="mt-1">
+        <Link href={POWER_CUTS_RELIABILITY_PATH} className={OPERATOR_LINK}>
+          Reliability by network
+        </Link>
+      </p>
     </Card>
   );
 }

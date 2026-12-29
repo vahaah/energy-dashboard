@@ -124,7 +124,7 @@ describe("homepage briefing", () => {
     expect(html).toContain("What&#x27;s powering electricity in Great Britain?");
     expect(html.match(/<h1/g)?.length).toBe(1);
     expect(html).toContain('href="/today"');
-    expect(html).toContain("live wholesale electricity price");
+    expect(html).toContain("half-hourly wholesale electricity price");
     expect(html).toContain("generation mix");
     expect(html).toContain("16.0 GW");
     expect(html).not.toContain("<dl");

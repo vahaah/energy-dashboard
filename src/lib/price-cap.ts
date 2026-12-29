@@ -616,14 +616,22 @@ export function priceCapPresentation(
     revision: `${record.announcedOn}-${record.typicalDualFuelDirectDebitGbp}`,
     caps: [...PUBLISHED_PRICE_CAPS, record],
     llms: rates
-      ? `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. That is ${formatCapPounds(rates.changeGbp)} more than the ${octoberFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
-      : `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. The cap in force until 31 December 2026 is ${octoberFormatted}.`,
+      ? januaryInForce
+        ? `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. That cap is now in force. It is ${formatCapPounds(rates.changeGbp)} more than the previous ${octoberFormatted} cap. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
+        : `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. That is ${formatCapPounds(rates.changeGbp)} more than the ${octoberFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
+      : januaryInForce
+        ? `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. That cap is now in force. The previous cap was ${octoberFormatted}.`
+        : `Ofgem price cap for 1 January to 31 March 2027: ${formatted} a year (typical dual-fuel Direct Debit), announced ${record.announcedLabel}. The cap in force until 31 December 2026 is ${octoberFormatted}.`,
     rates,
     home: {
       figure: `${formatted} a year`,
       detail: rates
-        ? `${formatCapPounds(rates.changeGbp)} more than the ${octoberFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
-        : `The cap in force until 31 December 2026 is ${octoberFormatted}.`,
+        ? januaryInForce
+          ? `${formatCapPounds(rates.changeGbp)} more than the previous ${octoberFormatted} cap. The January–March 2027 cap is now in force. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
+          : `${formatCapPounds(rates.changeGbp)} more than the ${octoberFormatted} cap in force until 31 December 2026. Ofgem calls this a ${rates.ofgemRisePercent}% rise.`
+        : januaryInForce
+          ? `The January–March 2027 cap is now in force. The previous cap was ${octoberFormatted}.`
+          : `The cap in force until 31 December 2026 is ${octoberFormatted}.`,
     },
     window,
   };
@@ -654,16 +662,17 @@ export function priceCapH1(): string {
   return PRESENTATION.h1;
 }
 
-export function priceCapOgImagePath(): string {
-  return `/og?page=price-cap&v=${PRESENTATION.revision}`;
+export function priceCapOgImagePath(now: Date = new Date()): string {
+  const period = priceCapInForce(now).periodFrom;
+  return `/og?page=price-cap&v=${PRESENTATION.revision}-${period}`;
 }
 
-export function priceCapLlmsLine(): string {
-  return PRESENTATION.llms;
+export function priceCapLlmsLine(now: Date = new Date()): string {
+  return priceCapPresentation(JANUARY_2027_PRICE_CAP, now).llms;
 }
 
-export function priceCapHomeCardCopy(): PriceCapHomeCopy {
-  return PRESENTATION.home;
+export function priceCapHomeCardCopy(now: Date = new Date()): PriceCapHomeCopy {
+  return priceCapPresentation(JANUARY_2027_PRICE_CAP, now).home;
 }
 
 export function priceCapRates(): PriceCapRatesView | null {

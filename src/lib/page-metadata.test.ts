@@ -124,8 +124,11 @@ describe("page metadata", () => {
     );
     expect(JSON.stringify(todayPageMetadata().openGraph?.images)).not.toContain("/today/opengraph-image");
     expect(priceCapPageMetadata().alternates?.canonical).toBe("/explained/price-cap");
-    expect(JSON.stringify(priceCapPageMetadata().openGraph?.images)).toContain(
-      "/og?page=price-cap&v=2026-11-25-2166",
+    expect(JSON.stringify(priceCapPageMetadata(new Date("2026-12-31T23:59:59.000Z")).openGraph?.images)).toContain(
+      "/og?page=price-cap&v=2026-11-25-2166-2026-10-01",
+    );
+    expect(JSON.stringify(priceCapPageMetadata(new Date("2027-01-01T00:00:00.000Z")).openGraph?.images)).toContain(
+      "/og?page=price-cap&v=2026-11-25-2166-2027-01-01",
     );
     expect(JSON.stringify(priceCapPageMetadata().openGraph?.images)).not.toContain("v=pending");
     expect(priceCapPageMetadata().openGraph).toMatchObject({ modifiedTime: "2026-11-25" });

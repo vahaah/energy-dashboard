@@ -30,7 +30,14 @@ export function SeoPage({
   breadcrumb: BreadcrumbItem[];
   cite: ReactNode;
   citation: string;
-  share?: { url: string; title: string; embedUrl?: string };
+  share?: {
+    url: string;
+    title: string;
+    embedUrl?: string;
+    imageUrl?: string;
+    imageFilename?: string;
+    sourceLine?: string;
+  };
   updated?: ReactNode;
   header?: ReactNode;
   lead?: ReactNode;
@@ -61,6 +68,9 @@ export function SeoPage({
             title={share?.title ?? title}
             citation={citation}
             embedUrl={share?.embedUrl}
+            imageUrl={share?.imageUrl}
+            imageFilename={share?.imageFilename}
+            sourceLine={share?.sourceLine}
           />
           {updated}
         </div>

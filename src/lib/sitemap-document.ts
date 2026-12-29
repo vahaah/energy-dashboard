@@ -90,15 +90,6 @@ export function lastModifiedForPath(path: string, stamps: SitemapStamps): Date |
   return undefined;
 }
 
-const CONTENT_FRESH_PATHS = new Set([
-  "",
-  "/today",
-  "/power-cuts",
-  "/power-cuts/uk-power-networks",
-  "/power-cuts/national-grid-electricity-distribution",
-  "/power-cuts/northern-powergrid",
-]);
-
 function laterDate(left: Date | undefined, right: Date | undefined): Date | undefined {
   if (left && right) {
     return left.getTime() >= right.getTime() ? left : right;
@@ -110,10 +101,7 @@ function laterDate(left: Date | undefined, right: Date | undefined): Date | unde
 export function pageLastModified(path: string, stamps: SitemapStamps): Date | undefined {
   const data = lastModifiedForPath(path, stamps) ?? checkedInPageDataDate(path);
   const content = contentRevision(path);
-  if (CONTENT_FRESH_PATHS.has(path)) {
-    return laterDate(data, content);
-  }
-  return data ?? content;
+  return laterDate(data, content);
 }
 
 export function latestCommodityTimestamp(

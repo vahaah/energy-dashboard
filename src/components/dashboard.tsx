@@ -71,7 +71,7 @@ import { getLatestFacts } from "@/lib/facts";
 import { HomepageBriefing } from "@/components/homepage-briefing";
 import { HOME_H1, historicalHomepageH1, type HomepageCite } from "@/lib/homepage-briefing";
 import { PeriodTabs } from "@/components/period-tabs";
-import { shareFocusPath } from "@/lib/page-metadata";
+import { homepageOgImage, shareFocusPath } from "@/lib/page-metadata";
 import { shareOrCopy } from "@/components/share-button";
 import { getLondonDate } from "@/lib/london-time";
 import { GenerationDesk, GenerationDeskSkeleton } from "@/components/generation-desk";
@@ -81,7 +81,9 @@ import { PowerCutsHomeCard } from "@/components/power-cut-home-card";
 import type { HomeCardFile } from "@/lib/balancing/types";
 import { TodayMapCard } from "@/components/today-map-card";
 import { SectionBlock } from "@/components/section-block";
-import { SITE_ORIGIN } from "@/lib/site";
+import { sharePngFilename, shareSourceLine } from "@/lib/share-source";
+import { HOME_TITLE, SITE_ORIGIN } from "@/lib/site";
+import { ShareKit } from "@/components/share-kit";
 import { SiteHeader } from "@/components/site-header";
 import { TimeRangeSelector } from "@/components/time-range-selector";
 import { GbGasSapCard } from "@/components/gb-gas-sap-card";
@@ -362,6 +364,14 @@ export function Dashboard({
               }}
             />
           }
+        />
+        <ShareKit
+          url={`${SITE_ORIGIN}/`}
+          title={HOME_TITLE}
+          citation={`Grid, "What's powering electricity in Great Britain?", grid.vahaah.com${facts.stamp ? `, ${facts.stamp}` : ""}. Data: Elexon BMRS, NESO.`}
+          imageUrl={homepageOgImage(initialPayload).url}
+          imageFilename={sharePngFilename("home", todayDate)}
+          sourceLine={shareSourceLine("Elexon and NESO data", facts.stamp ?? facts.headerStamp, "/")}
         />
         <JumpTo
           items={[
