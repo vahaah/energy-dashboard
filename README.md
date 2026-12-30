@@ -3,7 +3,7 @@
 Live dashboard of Great Britain's electricity and gas. Half-hourly settlement data, updated through the day, with the registers and prices around it.
 
 **Live:** [grid.vahaah.com](https://grid.vahaah.com)
-**Publisher:** Comonad Ltd · [alex@comonad.co.uk](mailto:alex@comonad.co.uk)
+**Publisher:** Alex Vakhitov · [vahaah.com](https://vahaah.com)
 
 ![Grid homepage, light theme, 1280px](docs/home-light-1280.png)
 
@@ -191,7 +191,7 @@ After a production deploy, `.github/workflows/indexnow-submit.yml` submits chang
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). Security reports go to [alex@comonad.co.uk](mailto:alex@comonad.co.uk). See [SECURITY.md](./SECURITY.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Security reports go via [vahaah.com](https://vahaah.com) or [GitHub issues](https://github.com/vahaah/energy-dashboard/issues). See [SECURITY.md](./SECURITY.md).
 
 ## Licence
 

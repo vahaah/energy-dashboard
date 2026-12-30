@@ -20,7 +20,7 @@ import {
 import { buildBalancingPage } from "@/lib/balancing/page-model";
 import { balancingPageSchema } from "@/lib/balancing/leads";
 import { emptyRecordsWithDocumentedCoal } from "@/lib/historic-mix";
-import { LEGAL_CONTROLLER, SITE_NAME, SITE_ORIGIN } from "@/lib/site";
+import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
 describe("JSON-LD", () => {
   it("emits WebSite, WebApplication, Dataset downloads and Person on the homepage", () => {
@@ -33,11 +33,11 @@ describe("JSON-LD", () => {
       license: Array<{ name: string; url: string }>;
       url: string;
       creditText: string;
-      creator: { "@type": string; "@id": string; name: string; legalName: string };
+      creator: { "@type": string; "@id": string; name: string; founder?: { "@id": string } };
       publisher: { "@type": string; "@id": string };
       distribution: Array<{ name: string; contentUrl: string }>;
       variableMeasured: Array<{ name: string }>;
-      isBasedOn: Array<{ creditText?: string; description?: string; license?: unknown }>;
+      isBasedOn: Array<{ creditText?: string; description?: string; license?: unknown; creator?: unknown }>;
     };
     expect(dataset.url).toBe(SITE_ORIGIN);
     expect(dataset.creditText).toBe(
@@ -55,15 +55,14 @@ describe("JSON-LD", () => {
     expect(dataset.creator["@type"]).toBe("Organization");
     expect(dataset.creator["@id"]).toBe(ORGANIZATION_ID);
     expect(dataset.creator.name).toBe(SITE_NAME);
-    expect(dataset.creator.legalName).toBe(LEGAL_CONTROLLER);
+    expect(dataset.creator.founder?.["@id"]).toBe("https://vahaah.com/#person");
+    expect(JSON.stringify(homepageJsonLd(null))).not.toContain("Comonad");
     expect(dataset.publisher["@type"]).toBe("Organization");
     expect(dataset.isBasedOn.every((item) => typeof item.description === "string" && item.description.length > 0)).toBe(true);
     expect(dataset.isBasedOn.every((item) => item.license != null)).toBe(true);
-    expect(dataset.distribution.map((item) => item.name)).toEqual([
-      "Snapshots",
-      "Generation",
-      "Prices and commodities",
-    ]);
+    expect(dataset.isBasedOn.every((item) => item.creator != null)).toBe(true);
+    expect(dataset.distribution.map((item) => item.name)).toEqual(["Snapshots"]);
+    expect(dataset.distribution[0]?.contentUrl).toContain("/api/snapshots");
     const measured = dataset.variableMeasured.map((item) => item.name).join(" ");
     expect(measured).not.toContain("TTF");
     expect(measured).not.toContain("NBP");
@@ -121,7 +120,7 @@ describe("JSON-LD", () => {
     const capCrumbs = cap.find((node) => node["@type"] === "BreadcrumbList") as {
       itemListElement: Array<{ name: string }>;
     };
-    expect(capCrumbs.itemListElement.map((item) => item.name)).toEqual(["Grid", "Prices and bills", "Price cap"]);
+    expect(capCrumbs.itemListElement.map((item) => item.name)).toEqual(["Grid", "Price cap"]);
 
     const api = apiDocsJsonLd(null)["@graph"];
     const dataset = api.find((node) => node["@type"] === "Dataset") as {

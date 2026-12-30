@@ -104,6 +104,11 @@ describe("page metadata", () => {
     expect(shareFocusRedirectPath("overview")).toBe("/?focus=overview");
     expect(FOCUS_PAGE_COPY.generation.description.startsWith("Latest ")).toBe(true);
     expect(FOCUS_PAGE_COPY.generation.description).not.toMatch(/\bLive GB\b/);
+    expect(FOCUS_PAGE_COPY.overview.description).not.toBe(
+      "Half-hourly GB electricity mix, carbon intensity, demand and wholesale prices. Updated hourly from Elexon, NESO and Sheffield Solar, each figure sourced.",
+    );
+    const overview = sharePageMetadata("overview");
+    expect(overview.description).toBe(FOCUS_PAGE_COPY.overview.description);
   });
 
   it("covers records and the legal pages", () => {

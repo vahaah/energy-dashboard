@@ -91,6 +91,7 @@ export default async function WarningsPage() {
             name: "GB electricity system warnings",
             description: WARNINGS_DESCRIPTION,
             url: `${SITE_ORIGIN}/system/warnings`,
+            license: ELEXON_BMRS_LICENCE_URL,
             creator: datasetOrganisation(),
             publisher: datasetOrganisation(),
             dateModified: archive.fetched_at,

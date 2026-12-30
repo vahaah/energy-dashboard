@@ -47,7 +47,7 @@ export const toolsFileSchema = z
     catalogue_schema_version: z.literal(CATALOGUE_SCHEMA_VERSION),
     report_broken_link: z
       .object({
-        mailto: z.string().regex(/^mailto:[^\s]+$/),
+        contact_url: z.string().regex(/^https:\/\/vahaah\.com\/?$/),
         github_issue: z.string().regex(/^https:\/\/github\.com\/vahaah\/energy-dashboard\/issues\/new(?:\?\S+)?$/),
       })
       .strict(),

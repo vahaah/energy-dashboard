@@ -7,7 +7,10 @@ describe("legal pages", () => {
     const source = readFileSync(resolve(import.meta.dirname, "./page.tsx"), "utf8");
     expect(source).toContain("privacyPageMetadata");
     expect(source).toContain("LEGAL_CONTROLLER");
-    expect(source).toContain("LEGAL_CONTACT_EMAIL");
+    expect(source).toContain("LEGAL_CONTACT_URL");
+    expect(source).toContain("Alex Vakhitov");
+    expect(source).not.toContain("Comonad");
+    expect(source).not.toContain("comonad");
     expect(source).toContain("no accounts");
     expect(source).toContain("UK GDPR");
     expect(source).toContain("Vercel platform logs");

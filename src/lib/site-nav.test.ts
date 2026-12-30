@@ -220,13 +220,35 @@ describe("site nav shell", () => {
         { label: "History" },
       ]),
     ).toEqual([
-      { href: "/prices/gas", label: "Prices and bills" },
       { href: "/explained/price-cap", label: "Price cap" },
       { label: "History" },
     ]);
     expect(breadcrumbWithSection("/system/storage", [{ label: "System" }, { label: "Storage" }])).toEqual([
-      { href: "/today", label: "Electricity and gas" },
       { label: "Storage" },
+    ]);
+    expect(
+      breadcrumbWithSection("/system/constraints", [
+        { href: "/system/constraints", label: "System" },
+        { href: "/system/constraints", label: "Constraints" },
+      ]),
+    ).toEqual([{ href: "/system/constraints", label: "System" }]);
+    expect(
+      breadcrumbWithSection("/power-cuts/uk-power-networks", [
+        { href: "/power-cuts", label: "Power cuts" },
+        { label: "UK Power Networks" },
+      ]),
+    ).toEqual([
+      { href: "/power-cuts", label: "Power cuts" },
+      { label: "UK Power Networks" },
+    ]);
+    expect(
+      breadcrumbWithSection("/directory/identifiers", [
+        { href: "/directory", label: "Directory" },
+        { href: "/directory/identifiers", label: "Codes" },
+      ]),
+    ).toEqual([
+      { href: "/directory", label: "Directory" },
+      { href: "/directory/identifiers", label: "Codes" },
     ]);
     expect(breadcrumbWithSection("/gas", [{ label: "Gas" }])).toEqual([{ label: "Gas" }]);
     expect(breadcrumbWithSection("/system/whole-energy", [{ label: "System" }, { label: "Whole energy" }])).toEqual([

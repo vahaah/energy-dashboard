@@ -37,7 +37,7 @@ export function SiteHeader({
       trailing={
         <>
           {showDate ? (
-            <label className="relative hidden min-h-11 items-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-2 min-[1280px]:inline-flex">
+            <label className="relative hidden min-h-11 items-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-2 focus-within:ring-2 focus-within:ring-blue-700 focus-within:ring-offset-2 focus-within:ring-offset-background-100 min-[1280px]:inline-flex">
               <CalendarDays className="size-4 text-gray-1000" aria-hidden="true" />
               <span className="text-label-13 text-gray-1000">{formatLondonDayMonthYear(activeDate)}</span>
               <span className="sr-only">Date</span>

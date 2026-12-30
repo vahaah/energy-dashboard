@@ -7,8 +7,12 @@ import {
   PLAUSIBLE_UPSTREAM_EVENT,
   PLAUSIBLE_UPSTREAM_SCRIPT,
 } from "./src/lib/plausible";
+import { documentSecurityHeaders, EMBED_FRAME_PATHS } from "./src/lib/security-headers";
+
+const isDev = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   outputFileTracingIncludes: {
     "/map": ["./data/catalogue/**/*", "./public/tiles/layers/dno/**/*"],
     "/assets": ["./data/catalogue/**/*", "./public/tiles/layers/dno/**/*"],
@@ -28,13 +32,27 @@ const nextConfig: NextConfig = {
     "/api/v1/projects": ["./data/catalogue/**/*"],
   },
   async headers() {
-    return EDGE_CACHEABLE_API_PATHS.map((source) => ({
-      source,
-      headers: [{ key: "Vary", value: API_CDN_VARY }],
-    }));
+    return [
+      ...EDGE_CACHEABLE_API_PATHS.map((source) => ({
+        source,
+        headers: [{ key: "Vary", value: API_CDN_VARY }],
+      })),
+      {
+        source: "/",
+        headers: documentSecurityHeaders({ dev: isDev }),
+      },
+      {
+        source: "/:path*",
+        headers: documentSecurityHeaders({ dev: isDev }),
+      },
+      ...EMBED_FRAME_PATHS.map((source) => ({
+        source,
+        headers: documentSecurityHeaders({ embed: true, dev: isDev }),
+      })),
+    ];
   },
-  // First-party Plausible proxy. No CSP is configured; these paths stay on
-  // this origin so a future script-src / connect-src 'self' still works.
+  // First-party Plausible proxy. Script and event stay on this origin so
+  // CSP script-src / connect-src 'self' covers them.
   async rewrites() {
     return [
       { source: PLAUSIBLE_SCRIPT_PATH, destination: PLAUSIBLE_UPSTREAM_SCRIPT },

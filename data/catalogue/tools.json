@@ -1,7 +1,7 @@
 {
   "catalogue_schema_version": 1,
   "report_broken_link": {
-    "mailto": "mailto:alex@comonad.co.uk?subject=Broken%20link%20on%20Grid%20tools",
+    "contact_url": "https://vahaah.com/",
     "github_issue": "https://github.com/vahaah/energy-dashboard/issues/new?title=Broken%20link%20on%20Grid%20tools"
   },
   "tools": [
@@ -212,9 +212,9 @@
       "purpose": "Official power cut reports for the NGED licence areas.",
       "sector": "electricity",
       "geographic_coverage": "Midlands, South West England and South Wales",
-      "url": "https://www.nationalgrid.co.uk/power-cut",
+      "url": "https://powercuts.nationalgrid.co.uk/",
       "access": "No account",
-      "last_verified": "2026-10-20",
+      "last_verified": "2026-12-30",
       "relation": "links_out",
       "task": "find_an_official_outage_service"
     },

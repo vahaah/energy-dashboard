@@ -88,7 +88,7 @@ export function SiteTopBar({
               className={`${CONTROL_CLASS} min-[800px]:hidden`}
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
-              aria-controls="site-menu"
+              {...(menuOpen ? { "aria-controls": "site-menu" } : {})}
               onClick={() => setMenuPath((current) => (current === pathname ? null : pathname))}
             >
               {menuOpen ? "✕ Close" : "☰ Menu"}

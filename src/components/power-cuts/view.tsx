@@ -239,7 +239,7 @@ export function PowerCutsView({
           {showMap ? (
             <section aria-labelledby="power-cuts-map">
               <h2 id="power-cuts-map" className="text-heading-24 text-gray-1000">
-                Map
+                Power cuts map
               </h2>
               <p className="mt-2 text-copy-14 text-gray-900">
                 <span className="mr-3 inline-flex items-center gap-2">

@@ -136,7 +136,6 @@ export function ShareKit({
         <button
           type="button"
           className={BUTTON}
-          aria-label={notice === "Citation copied" ? "Citation copied" : "Copy citation"}
           onClick={() => void copy(citation, "cite", "Citation copied")}
         >
           {notice === "Citation copied" ? "Copied" : "Cite this"}

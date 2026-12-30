@@ -4,10 +4,23 @@ import { SiteLegalNav } from "@/components/site-legal-nav";
 import { SitePageHeader } from "@/components/site-page-header";
 import { SitePublicNav } from "@/components/site-public-nav";
 import { PAGE_STACK_CLASS } from "@/components/ui/card";
+import { NOT_FOUND_DESCRIPTION } from "@/lib/page-metadata";
+
+const NOT_FOUND_TITLE = "Page not found | Grid";
 
 export const metadata: Metadata = {
-  title: "Page not found | Grid",
+  title: NOT_FOUND_TITLE,
+  description: NOT_FOUND_DESCRIPTION,
   robots: { index: false, follow: true },
+  alternates: { canonical: null },
+  openGraph: {
+    title: NOT_FOUND_TITLE,
+    description: NOT_FOUND_DESCRIPTION,
+  },
+  twitter: {
+    title: NOT_FOUND_TITLE,
+    description: NOT_FOUND_DESCRIPTION,
+  },
 };
 
 export default function NotFound() {

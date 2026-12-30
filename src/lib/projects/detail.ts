@@ -584,6 +584,7 @@ export function projectStructuredData(detail: ProjectDetail, url: string): Recor
           url: REPD_PUBLICATION_URL,
           license: OGL_V3_LICENCE_URL,
           creditText: OGL_V3_ATTRIBUTION,
+          creator: { "@type": "Organization", name: "DESNZ", url: "https://www.gov.uk/government/organisations/department-for-energy-security-and-net-zero" },
         }
       : null,
     hasTec
@@ -593,6 +594,7 @@ export function projectStructuredData(detail: ProjectDetail, url: string): Recor
           url: NESO_TEC_REGISTER_URL,
           license: NESO_OPEN_DATA_LICENCE_URL,
           creditText: NESO_OPEN_DATA_ATTRIBUTION,
+          creator: { "@type": "Organization", name: "NESO", url: "https://www.neso.energy/" },
         }
       : null,
   ].filter((value) => value !== null);
@@ -605,6 +607,7 @@ export function projectStructuredData(detail: ProjectDetail, url: string): Recor
     isAccessibleForFree: true,
     inLanguage: "en-GB",
     license: licenses.length === 1 ? licenses[0] : licenses,
+    creator: { "@type": "Organization", name: "Grid", url: "https://grid.vahaah.com" },
     dateModified: `${detail.reviewedIso}T00:00:00.000Z`,
     ...(nodes.some((node) => node["@id"] === placeId) ? { spatialCoverage: { "@id": placeId } } : {}),
     ...(basedOn.length > 0 ? { isBasedOn: basedOn } : {}),

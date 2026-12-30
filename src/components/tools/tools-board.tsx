@@ -30,10 +30,10 @@ export function ToolsBoard({ file }: { file: ToolsFile }) {
         <p className="text-copy-14 text-gray-900">{TOOLS_REPORT_BODY}</p>
         <p className="mt-3 break-words text-copy-14">
           <a
-            href={file.report_broken_link.mailto}
+            href={file.report_broken_link.contact_url}
             className="text-blue-700 underline-offset-2 hover:underline"
           >
-            Email
+            vahaah.com
           </a>
           <span className="text-gray-900"> · </span>
           <a
