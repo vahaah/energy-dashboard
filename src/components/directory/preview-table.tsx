@@ -11,7 +11,7 @@ export function DirectoryPreviewTable({
     return <p className="text-copy-14 text-gray-900">Not yet available.</p>;
   }
   return (
-    <div className="relative min-w-0 overflow-x-auto">
+    <div className="relative min-w-0 overflow-x-auto" tabIndex={0} role="region" aria-label="Directory codes table">
       <table className="w-full min-w-[520px] text-left text-copy-14">
         <caption className="sr-only">{caption}</caption>
         <thead className="text-label-13 text-gray-900">

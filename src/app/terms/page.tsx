@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { LegalPage, LegalSection } from "@/components/legal-page";
 import { pageJsonLd } from "@/lib/jsonld";
 import { TERMS_DESCRIPTION, TERMS_TITLE, termsPageMetadata } from "@/lib/page-metadata";
+import { PROSE_LINK } from "@/lib/prose-link";
 import {
-  LEGAL_CONTACT_EMAIL,
-  LEGAL_CONTACT_MAILTO,
+  LEGAL_CONTACT_LABEL,
+  LEGAL_CONTACT_URL,
   LEGAL_CONTROLLER,
+  LEGAL_GITHUB_ISSUES_URL,
   LEGAL_JURISDICTION,
   SITE_ORIGIN,
 } from "@/lib/site";
@@ -32,7 +34,7 @@ export default function TermsPage() {
           Figures come from third-party feeds, are refreshed every hour or less often, and can be
           late, incomplete, or wrong. Do not use Grid as the sole basis for operational, trading, or
           investment decisions. Third-party data stays under the licences listed on{" "}
-          <a href="/data-sources" className="text-blue-700 underline-offset-2 hover:underline">
+          <a href="/data-sources" className={PROSE_LINK}>
             Data sources
           </a>
           .
@@ -43,8 +45,8 @@ export default function TermsPage() {
         <p>
           The site is provided &quot;as is&quot; and &quot;as available&quot;, without warranty of
           any kind, express or implied, including merchantability, fitness for a particular purpose,
-          and non-infringement. {LEGAL_CONTROLLER} does not warrant that the data is accurate,
-          current, or uninterrupted.
+          and non-infringement. {LEGAL_CONTROLLER}, who runs grid.vahaah.com as a personal project,
+          does not warrant that the data is accurate, current, or uninterrupted.
         </p>
       </LegalSection>
 
@@ -58,7 +60,7 @@ export default function TermsPage() {
 
       <LegalSection title="Liability">
         <p>
-          To the fullest extent permitted by law, {LEGAL_CONTROLLER} and its contributors are not
+          To the fullest extent permitted by law, {LEGAL_CONTROLLER} and contributors are not
           liable for any indirect, incidental, special, consequential, or punitive loss, or for lost
           profits, data, or goodwill, arising from your use of Grid or reliance on its figures. Our
           aggregate liability for any claim relating to the site is limited to £0, because the
@@ -70,11 +72,12 @@ export default function TermsPage() {
       <LegalSection title="Law">
         <p>
           These terms are governed by the laws of {LEGAL_JURISDICTION}. Contact{" "}
-          <a
-            href={LEGAL_CONTACT_MAILTO}
-            className="text-blue-700 underline-offset-2 hover:underline"
-          >
-            {LEGAL_CONTACT_EMAIL}
+          <a href={LEGAL_CONTACT_URL} className={PROSE_LINK}>
+            {LEGAL_CONTACT_LABEL}
+          </a>
+          {" "}or{" "}
+          <a href={LEGAL_GITHUB_ISSUES_URL} className={PROSE_LINK}>
+            GitHub issues
           </a>
           .
         </p>

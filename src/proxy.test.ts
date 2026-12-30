@@ -95,7 +95,7 @@ describe("edge-cacheable API proxy", () => {
   });
 
   it("does not rate-limit the public IndexNow key file", () => {
-    expect(config.matcher).toEqual(["/api/:path*", "/.well-known/workflow/:path*"]);
+    expect(config.matcher).toEqual(["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"]);
     const headers = { "x-forwarded-for": "203.0.113.79" };
     for (let attempt = 0; attempt < 70; attempt += 1) {
       const response = proxy(
@@ -105,6 +105,13 @@ describe("edge-cacheable API proxy", () => {
       expect(response.headers.get("X-RateLimit-Limit")).toBeNull();
       expect(response.headers.get("X-RateLimit-Remaining")).toBeNull();
     }
+  });
+
+  it("sets X-Frame-Options on pages and omits it on embed routes", () => {
+    const page = proxy(new NextRequest("http://localhost/today"));
+    expect(page.headers.get("X-Frame-Options")).toBe("SAMEORIGIN");
+    const embed = proxy(new NextRequest("http://localhost/explained/price-cap/history/embed"));
+    expect(embed.headers.get("X-Frame-Options")).toBeNull();
   });
 
   it("does not rate-limit the workflow callback", () => {

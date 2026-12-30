@@ -243,7 +243,7 @@ function SiteNavMenu({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={id}
+        {...(open ? { "aria-controls": id } : {})}
         aria-current={current ? "page" : undefined}
         className={`${LINK_CLASS} ${
           current

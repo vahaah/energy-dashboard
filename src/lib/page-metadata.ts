@@ -55,10 +55,13 @@ export type PageMetadataInput = {
   modifiedTime?: string;
 };
 
+export const SHARE_OVERVIEW_DESCRIPTION =
+  "Share landing for the Grid homepage overview: half-hourly GB electricity mix, demand, carbon intensity and prices, each figure sourced.";
+
 export const FOCUS_PAGE_COPY = {
   overview: {
     title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
+    description: SHARE_OVERVIEW_DESCRIPTION,
   },
   generation: {
     title: "What’s powering Britain — Grid",
@@ -289,7 +292,10 @@ export function recordsPageMetadata(): Metadata {
 
 export const PRIVACY_TITLE = "Privacy | Grid";
 export const PRIVACY_DESCRIPTION =
-  "What Grid collects: Vercel request logs, a one-minute API rate limiter and cookieless Plausible analytics. No accounts or cookies. Controller: Comonad Ltd.";
+  "What Grid collects: Vercel logs, a one-minute API limiter and cookieless Plausible. No accounts or cookies. Controller: Alex Vakhitov.";
+
+export const NOT_FOUND_DESCRIPTION =
+  "This address is not a page on Grid. The link may be mistyped or the page may have moved. Use the section list below to continue.";
 
 export const TERMS_TITLE = "Terms of use | Grid";
 export const TERMS_DESCRIPTION =

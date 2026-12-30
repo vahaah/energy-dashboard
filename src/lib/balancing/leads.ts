@@ -117,6 +117,7 @@ function balancingDatasetNode(model: BalancingPageModel): Record<string, unknown
         description: "Daily balancing costs and BSUoS fixed tariffs published by the National Energy System Operator.",
         creditText: NESO_OPEN_DATA_ATTRIBUTION,
         license: NESO_OPEN_DATA_LICENCE_URL,
+        creator: { "@type": "Organization", name: "NESO", url: "https://www.neso.energy/" },
       },
       {
         "@type": "Dataset",
@@ -125,6 +126,7 @@ function balancingDatasetNode(model: BalancingPageModel): Record<string, unknown
         description: "Half-hourly GB electricity generation, demand and prices from the Balancing Mechanism Reporting Service.",
         creditText: elexonBmrsAttribution(),
         license: ELEXON_BMRS_LICENCE_URL,
+        creator: { "@type": "Organization", name: "Elexon", url: "https://www.elexon.co.uk/" },
       },
     ],
   };

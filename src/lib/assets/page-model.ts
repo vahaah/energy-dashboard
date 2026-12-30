@@ -17,6 +17,19 @@ import { formatLondonDayMonthYear } from "@/lib/london-time";
 import { assetSeoTitle } from "@/lib/seo/detail";
 import type { LayerPrecision } from "@/lib/map/precision";
 
+const REPD_Q2_CSV =
+  "https://assets.publishing.service.gov.uk/media/6a6cbdc00c36759b5ccaa305/REPD_Publication_Q2_2026.csv";
+const REPD_PUBLICATION_URL =
+  "https://www.gov.uk/government/publications/renewable-energy-planning-database-quarterly-extract";
+
+/** The Q2 CSV URL now 301s to the Q3 file. Cite the publication page Grid actually holds. */
+export function publicSourceHref(url: string | null): string | null {
+  if (!url) {
+    return null;
+  }
+  return url === REPD_Q2_CSV ? REPD_PUBLICATION_URL : url;
+}
+
 export type AssetFact = {
   id: string;
   label: string;
@@ -180,7 +193,7 @@ function sourceRecords(capacity: readonly AssetCapacityView[]): AssetSourceRow[]
       id: key,
       source: record.source,
       edition: record.edition || record.releaseId,
-      href: record.downloadUrl,
+      href: publicSourceHref(record.downloadUrl),
     });
   }
   return rows;

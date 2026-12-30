@@ -193,8 +193,8 @@ const LEGAL_CARDS: Record<Exclude<OgPageId, "records" | "pipeline">, Omit<OgCard
     title: "Privacy",
     kicker: "No accounts. No non-essential cookies.",
     metrics: [
-      { label: "Controller", value: "Comonad Ltd" },
-      { label: "Contact", value: "alex@comonad.co.uk" },
+      { label: "Controller", value: "Alex Vakhitov" },
+      { label: "Contact", value: "vahaah.com" },
     ],
     mix: [],
     stamp: null,

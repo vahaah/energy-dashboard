@@ -375,10 +375,42 @@ function stripLegacyGroup(items: readonly BreadcrumbItem[]): BreadcrumbItem[] {
   return [...items];
 }
 
+function hrefPath(href: string | undefined): string | null {
+  if (!href) {
+    return null;
+  }
+  try {
+    return href.startsWith("http://") || href.startsWith("https://") ? new URL(href).pathname : href;
+  } catch {
+    return href;
+  }
+}
+
+function isPathAncestor(parent: string, pathname: string): boolean {
+  return pathname.startsWith(`${parent}/`);
+}
+
+/** Drop a later crumb that repeats an earlier URL, keeping the first label. */
+export function dedupeBreadcrumbHrefs(items: readonly BreadcrumbItem[]): BreadcrumbItem[] {
+  const seen = new Set<string>();
+  const next: BreadcrumbItem[] = [];
+  for (const item of items) {
+    const path = hrefPath(item.href);
+    if (path) {
+      if (seen.has(path)) {
+        continue;
+      }
+      seen.add(path);
+    }
+    next.push(item);
+  }
+  return next;
+}
+
 /** Section crumb on deep pages. The section landing keeps its own label. */
 export function breadcrumbWithSection(pathname: string, items: readonly BreadcrumbItem[]): BreadcrumbItem[] {
   const rooted = withoutSiteRoot(items);
-  const stripped = stripLegacyGroup(rooted);
+  const stripped = dedupeBreadcrumbHrefs(stripLegacyGroup(rooted));
   const found = sectionForPath(pathname);
   if (!found) {
     return stripped;
@@ -394,7 +426,14 @@ export function breadcrumbWithSection(pathname: string, items: readonly Breadcru
   if (!deep || stripped[0]?.label === found.section.label) {
     return stripped;
   }
-  return [{ href: landing?.href, label: found.section.label }, ...stripped];
+  const landingHref = landing?.href;
+  if (!landingHref || !isPathAncestor(landingHref, pathname)) {
+    return stripped;
+  }
+  if (stripped.some((item) => hrefPath(item.href) === landingHref)) {
+    return stripped;
+  }
+  return dedupeBreadcrumbHrefs([{ href: landingHref, label: found.section.label }, ...stripped]);
 }
 
 /** The following page in section order, wrapping after the last one. */

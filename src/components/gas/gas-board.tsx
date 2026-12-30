@@ -201,7 +201,7 @@ export function GasBoard({ document }: { document: Extract<GasDocument, { availa
           ) : slice.comparison.length === 1 && slice.comparison[0] ? (
             <ComparisonSentence row={slice.comparison[0]} />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Gas supply and demand table">
               <table className="w-full min-w-0 text-left text-copy-14">
                 <thead>
                   <tr className="text-label-12 text-gray-900">
@@ -345,7 +345,7 @@ function SeriesCard({ slice }: { slice: GasSlice }) {
           {showTable ? "Hide table" : "Show table"}
         </button>
         {showTable ? (
-          <div id="gas-series-table" className="mt-4 overflow-x-auto">
+          <div id="gas-series-table" className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Gas series table">
             <GasSeriesTable series={slice.series} showDemand={showDemand} showForecast={showForecast} />
           </div>
         ) : null}

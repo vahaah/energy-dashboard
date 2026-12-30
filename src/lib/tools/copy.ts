@@ -8,7 +8,8 @@ export const TOOLS_STANDFIRST =
   "Official and useful services, grouped by task. Grid links to these services. Ones marked Runs on Grid are Grid pages.";
 export const TOOLS_RUNS_ON_GRID = "Runs on Grid";
 export const TOOLS_REPORT_TITLE = "Report a broken link";
-export const TOOLS_REPORT_BODY = "Email Grid, or open a GitHub issue. There is no form on this page.";
+export const TOOLS_REPORT_BODY =
+  "Write via vahaah.com, or open a GitHub issue. There is no form on this page.";
 
 export function toolTaskLabel(task: ToolTask): string {
   switch (task) {

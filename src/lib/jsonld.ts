@@ -32,7 +32,6 @@ import {
   GAS_TITLE,
   HOME_DESCRIPTION,
   HOME_TITLE,
-  LEGAL_CONTROLLER,
   METHODOLOGY_DESCRIPTION,
   METHODOLOGY_TITLE,
   PRICE_CAP_TITLE,
@@ -60,8 +59,16 @@ export function datasetOrganisation(): JsonLdNode {
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
     name: SITE_NAME,
-    legalName: LEGAL_CONTROLLER,
     url: SITE_ORIGIN,
+    founder: { "@id": PERSON_ID },
+  };
+}
+
+export function sourceOrganisation(name: string, url: string): JsonLdNode {
+  return {
+    "@type": "Organization",
+    name,
+    url,
   };
 }
 
@@ -146,6 +153,7 @@ function citedDataset(input: {
   url: string;
   description: string;
   creditText: string;
+  creator: JsonLdNode;
   license?: string | JsonLdNode;
 }): JsonLdNode {
   return {
@@ -154,6 +162,7 @@ function citedDataset(input: {
     url: input.url,
     description: input.description,
     creditText: input.creditText,
+    creator: input.creator,
     ...(input.license ? { license: input.license } : {}),
   };
 }
@@ -169,6 +178,7 @@ function homepageSources(): JsonLdNode[] {
       url: "https://www.elexon.co.uk/data/balancing-mechanism-reporting-agent/",
       description: "Half-hourly GB electricity generation, demand and prices from the Balancing Mechanism Reporting Service.",
       creditText: elexonBmrsAttribution(),
+      creator: sourceOrganisation("Elexon", "https://www.elexon.co.uk/"),
       license: ELEXON_BMRS_LICENCE_URL,
     }),
     citedDataset({
@@ -176,6 +186,7 @@ function homepageSources(): JsonLdNode[] {
       url: "https://www.neso.energy/data-portal",
       description: "Open data from the National Energy System Operator, including embedded wind and historic generation.",
       creditText: NESO_OPEN_DATA_ATTRIBUTION,
+      creator: sourceOrganisation("NESO", "https://www.neso.energy/"),
       license: NESO_OPEN_DATA_LICENCE_URL,
     }),
     citedDataset({
@@ -183,6 +194,7 @@ function homepageSources(): JsonLdNode[] {
       url: CARBON_INTENSITY_API_URL,
       description: "National carbon intensity of electricity in Great Britain, in grams of CO₂ per kilowatt-hour.",
       creditText: CARBON_INTENSITY_ATTRIBUTION,
+      creator: sourceOrganisation("NESO", "https://www.neso.energy/"),
       license: CC_BY_4_0_LICENSE_URL,
     }),
     citedDataset({
@@ -190,6 +202,7 @@ function homepageSources(): JsonLdNode[] {
       url: PV_LIVE_URL,
       description: "GB solar generation estimates, including embedded solar, from Sheffield Solar PV_Live.",
       creditText: PV_LIVE_ATTRIBUTION,
+      creator: sourceOrganisation("Sheffield Solar", "https://www.solar.sheffield.ac.uk/"),
       license: licenceText(PV_LIVE_LICENCE),
     }),
     citedDataset({
@@ -197,6 +210,7 @@ function homepageSources(): JsonLdNode[] {
       url: NATIONAL_GAS_PORTAL_URL,
       description: "GB gas System Average Price and National Transmission System operational data.",
       creditText: NATIONAL_GAS_ATTRIBUTION,
+      creator: sourceOrganisation("National Gas Transmission", "https://www.nationalgas.com/"),
       license: licenceText(NATIONAL_GAS_LICENCE),
     }),
     citedDataset({
@@ -204,6 +218,7 @@ function homepageSources(): JsonLdNode[] {
       url: EIA_URL,
       description: "Brent, WTI and Henry Hub prices from the U.S. Energy Information Administration.",
       creditText: EIA_ATTRIBUTION,
+      creator: sourceOrganisation("U.S. Energy Information Administration", "https://www.eia.gov/"),
       license: licenceText(EIA_LICENCE),
     }),
     citedDataset({
@@ -211,6 +226,7 @@ function homepageSources(): JsonLdNode[] {
       url: WORLD_BANK_PINK_SHEET_URL,
       description: "Monthly European natural gas and Japan LNG prices from the World Bank Pink Sheet.",
       creditText: WORLD_BANK_PINK_SHEET_ATTRIBUTION,
+      creator: sourceOrganisation("World Bank", "https://www.worldbank.org/"),
       license: WORLD_BANK_PINK_SHEET_LICENCE_URL,
     }),
   ];
@@ -298,18 +314,6 @@ export function datasetNode(facts: LatestFacts | null, url = SITE_ORIGIN): JsonL
         encodingFormat: "application/json",
         contentUrl: `${SITE_ORIGIN}/api/snapshots?range=24h`,
       },
-      {
-        "@type": "DataDownload",
-        name: "Generation",
-        encodingFormat: "application/json",
-        contentUrl: `${SITE_ORIGIN}/api/generation?range=24h`,
-      },
-      {
-        "@type": "DataDownload",
-        name: "Prices and commodities",
-        encodingFormat: "application/json",
-        contentUrl: `${SITE_ORIGIN}/api/prices?range=90d`,
-      },
     ],
   };
 }
@@ -351,6 +355,7 @@ function recordsDatasetNode(): JsonLdNode {
       url: NESO_HISTORIC_MIX_URL,
       description: "Historic GB generation mix and carbon intensity published by the National Energy System Operator.",
       creditText: NESO_OPEN_DATA_ATTRIBUTION,
+      creator: sourceOrganisation("NESO", "https://www.neso.energy/"),
       license: NESO_OPEN_DATA_LICENCE_URL,
     }),
     variableMeasured: ["Wind generation", "Carbon intensity", "Coal generation"],

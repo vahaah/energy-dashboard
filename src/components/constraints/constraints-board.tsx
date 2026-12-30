@@ -123,7 +123,7 @@ export function ConstraintsBoard({ model }: { model: ConstraintsPageModel }) {
                     Flow {integer(boundary.latestFlow)} MW
                   </span>
                 </summary>
-                <div className="min-w-0 max-w-full overflow-x-auto px-3 pb-3">
+                <div className="min-w-0 max-w-full overflow-x-auto px-3 pb-3" tabIndex={0} role="region" aria-label="Constraint data table">
                   <table className="w-full table-fixed text-left text-copy-14">
                     <thead>
                       <tr className="text-label-12 text-gray-900">

@@ -133,7 +133,7 @@ export function BalancingBoard({
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="min-w-0 overflow-x-auto">
+      <div className="min-w-0 overflow-x-auto" tabIndex={0} role="region" aria-label="Balancing costs table">
         <TimeRangeSelector
           value={range}
           onChange={(next) => {

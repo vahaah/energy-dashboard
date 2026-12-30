@@ -7,6 +7,7 @@ import {
 } from "@/lib/edge-cacheable-api";
 import { INDEXNOW_KEY_PATH } from "@/lib/indexnow";
 import { PLAUSIBLE_EVENT_PATH } from "@/lib/plausible";
+import { isEmbedFramePath } from "@/lib/security-headers";
 
 export { isEdgeCacheableApi } from "@/lib/edge-cacheable-api";
 
@@ -84,7 +85,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Public IndexNow key file. The matcher covers /api and the workflow callback.
+  // Public IndexNow key file. The matcher covers pages, /api and the workflow callback.
   if (pathname === INDEXNOW_KEY_PATH) {
     return NextResponse.next();
   }
@@ -104,7 +105,11 @@ export function proxy(request: NextRequest) {
   }
 
   if (!pathname.startsWith("/api/")) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    if (!isEmbedFramePath(pathname)) {
+      response.headers.set("X-Frame-Options", "SAMEORIGIN");
+    }
+    return response;
   }
 
   const headers = corsHeaders(pathname);
@@ -148,5 +153,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/.well-known/workflow/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };

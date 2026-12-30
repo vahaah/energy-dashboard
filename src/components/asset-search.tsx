@@ -68,15 +68,15 @@ export function AssetSearchButton() {
       ref={buttonRef}
       type="button"
       className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-gray-alpha-400 bg-background-100 px-0 text-gray-1000 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-none min-[1024px]:px-3"
-      aria-label="Search"
       aria-keyshortcuts="Control+K Meta+K"
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={() => showDialog(buttonRef.current)}
     >
       <Search className="size-4" aria-hidden="true" />
+      <span className="sr-only min-[1024px]:hidden">Search</span>
       <span className="hidden text-label-13 min-[1024px]:inline">Search</span>
-      <span ref={hintRef} className="hidden text-label-12 text-gray-900 min-[1024px]:inline">
+      <span ref={hintRef} aria-hidden="true" className="hidden text-label-12 text-gray-900 min-[1024px]:inline">
         Ctrl K
       </span>
     </button>

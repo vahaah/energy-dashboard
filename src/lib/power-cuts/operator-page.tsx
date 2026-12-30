@@ -72,6 +72,12 @@ export async function OperatorPowerCutsPage({ page }: { page: OperatorPage }) {
             name: page.h1,
             description: page.description,
             url,
+            license: credit?.licenceUrl ?? OGL_V3_LICENCE_URL,
+            creator: {
+              "@type": "Organization",
+              name: credit?.name ?? page.h1,
+              ...(credit?.url ? { url: credit.url } : {}),
+            },
             isBasedOn: [
               ...(credit
                 ? [

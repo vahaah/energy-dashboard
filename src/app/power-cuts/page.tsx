@@ -66,11 +66,21 @@ export default async function PowerCutsPage() {
             name: "Power cuts by area",
             description: POWER_CUTS_DESCRIPTION,
             url,
+            license: [
+              ...POWER_CUT_CREDITS.flatMap((credit) => (credit.licenceUrl ? [credit.licenceUrl] : [])),
+              OFGEM_CREDIT.licenceUrl,
+            ],
+            creator: POWER_CUT_CREDITS.map((credit) => ({
+              "@type": "Organization",
+              name: credit.name,
+              url: credit.url,
+            })),
             isBasedOn: [
               ...POWER_CUT_CREDITS.map((credit) => ({
                 "@type": "CreativeWork",
                 name: credit.name,
                 url: credit.url,
+                creator: { "@type": "Organization", name: credit.name, url: credit.url },
                 ...(credit.licenceUrl ? { license: credit.licenceUrl } : {}),
               })),
               {
@@ -78,6 +88,7 @@ export default async function PowerCutsPage() {
                 name: OFGEM_CREDIT.name,
                 url: OFGEM_CREDIT.url,
                 license: OFGEM_CREDIT.licenceUrl,
+                creator: { "@type": "Organization", name: "Ofgem", url: "https://www.ofgem.gov.uk/" },
               },
             ],
           },

@@ -341,6 +341,7 @@ export function Dashboard({
         }}
       />
 
+      <main id="content">
       <div className={`${PAGE_STACK_CLASS} pb-0 sm:pb-0`}>
         <HomepageBriefing
           cite={cite}
@@ -384,7 +385,7 @@ export function Dashboard({
         />
       </div>
 
-      <main id="content" className={PAGE_STACK_CLASS}>
+      <div className={PAGE_STACK_CLASS}>
         {generation.error && !generationData ? (
           <Card>
             <CardError>
@@ -687,31 +688,31 @@ export function Dashboard({
             Grid is a public dashboard of Great Britain&apos;s electricity and gas. It refreshes every
             hour from Elexon, NESO, the Carbon Intensity API and solar (PV Live estimate). Oil and
             gas prices from EIA, the World Bank and National Gas refresh every 6 hours.{" "}
-            <Link href="/methodology" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+            <Link href="/methodology" className="inline-flex min-h-6 items-center text-blue-700 underline decoration-blue-700/60 underline-offset-2 hover:decoration-blue-700">
               How the numbers are made
             </Link>
             . The{" "}
-            <Link href="/api" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+            <Link href="/api" className="inline-flex min-h-6 items-center text-blue-700 underline decoration-blue-700/60 underline-offset-2 hover:decoration-blue-700">
               API page
             </Link>{" "}
             documents the public JSON. Stations are in the{" "}
-            <Link href="/assets" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+            <Link href="/assets" className="inline-flex min-h-6 items-center text-blue-700 underline decoration-blue-700/60 underline-offset-2 hover:decoration-blue-700">
               asset directory
             </Link>
             , the build queue is the{" "}
-            <Link href="/pipeline" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+            <Link href="/pipeline" className="inline-flex min-h-6 items-center text-blue-700 underline decoration-blue-700/60 underline-offset-2 hover:decoration-blue-700">
               pipeline
             </Link>
             , organisations are in the{" "}
-            <Link href="/directory" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+            <Link href="/directory" className="inline-flex min-h-6 items-center text-blue-700 underline decoration-blue-700/60 underline-offset-2 hover:decoration-blue-700">
               directory
             </Link>
             , and official services are under{" "}
-            <Link href="/tools" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+            <Link href="/tools" className="inline-flex min-h-6 items-center text-blue-700 underline decoration-blue-700/60 underline-offset-2 hover:decoration-blue-700">
               tools
             </Link>
             . Freshness of each series is on{" "}
-            <Link href="/data-health" className="inline-flex min-h-6 items-center text-blue-700 underline-offset-2 hover:underline">
+            <Link href="/data-health" className="inline-flex min-h-6 items-center text-blue-700 underline decoration-blue-700/60 underline-offset-2 hover:decoration-blue-700">
               data health
             </Link>
             .
@@ -744,6 +745,7 @@ export function Dashboard({
           <SitePublicNav className="mt-4" />
           <SiteLegalNav className="mt-4" />
         </footer>
+      </div>
       </main>
     </div>
   );

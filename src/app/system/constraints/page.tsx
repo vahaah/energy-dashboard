@@ -47,10 +47,7 @@ export default async function ConstraintsPage() {
         name: CONSTRAINTS_TITLE,
         description: CONSTRAINTS_DESCRIPTION,
         url: `${SITE_ORIGIN}/system/constraints`,
-        breadcrumbs: [
-          { name: "System", item: `${SITE_ORIGIN}/system/constraints` },
-          { name: "Constraints", item: `${SITE_ORIGIN}/system/constraints` },
-        ],
+        breadcrumbs: [{ name: "Constraints", item: `${SITE_ORIGIN}/system/constraints` }],
       })}
       cite={<p>{CONSTRAINTS_STANDFIRST}</p>}
       citation={`Grid, "Grid constraints and their cost", grid.vahaah.com/system/constraints, accessed ${formatLondonDayMonthYear(getLondonDate(now))}. ${CONSTRAINTS_ATTRIBUTION}`}

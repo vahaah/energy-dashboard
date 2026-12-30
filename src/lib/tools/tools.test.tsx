@@ -13,7 +13,7 @@ describe("tools catalogue", () => {
     const dir = join(process.cwd(), "data", "catalogue");
     expect(checkToolsFile(dir, { required: true })).toEqual([]);
     const file = loadToolsFile();
-    expect(file.report_broken_link.mailto.startsWith("mailto:")).toBe(true);
+    expect(file.report_broken_link.contact_url).toBe("https://vahaah.com/");
     expect(file.report_broken_link.github_issue).toContain("https://github.com/vahaah/energy-dashboard/issues/new");
     const tasks = new Set(file.tools.map((tool) => tool.task));
     expect([...tasks]).toEqual([...TOOL_TASKS]);
@@ -46,7 +46,8 @@ describe("tools catalogue", () => {
       previous = index;
     }
     expect(html).toContain("Runs on Grid");
-    expect(html).toContain("mailto:");
+    expect(html).toContain("https://vahaah.com/");
+    expect(html).not.toContain("comonad");
     expect(html).toContain("https://github.com/vahaah/energy-dashboard/issues/new");
     expect(html).not.toContain("<form");
   });

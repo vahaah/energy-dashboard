@@ -189,7 +189,7 @@ export default async function RecordsPage() {
               />
               <p className="text-copy-14 text-gray-900">First time the series reached each whole gigawatt.</p>
             </div>
-            <div className="relative min-w-0 overflow-x-auto">
+            <div className="relative min-w-0 overflow-x-auto" tabIndex={0} role="region" aria-label="Records table">
               <table className="w-full min-w-[480px] text-left text-copy-14">
                 <caption className="sr-only">Wind milestones since Grid&apos;s records began</caption>
                 <thead className="text-label-13 text-gray-900">

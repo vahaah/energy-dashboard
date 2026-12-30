@@ -94,9 +94,10 @@ export function pageDescriptionLength(description: string): number {
   return [...description].length;
 }
 
-export const LEGAL_CONTROLLER = "Comonad Ltd";
-export const LEGAL_CONTACT_EMAIL = "alex@comonad.co.uk";
-export const LEGAL_CONTACT_MAILTO = `mailto:${LEGAL_CONTACT_EMAIL}`;
+export const LEGAL_CONTROLLER = "Alex Vakhitov";
+export const LEGAL_CONTACT_URL = "https://vahaah.com/";
+export const LEGAL_CONTACT_LABEL = "vahaah.com";
+export const LEGAL_GITHUB_ISSUES_URL = "https://github.com/vahaah/energy-dashboard/issues";
 export const LEGAL_JURISDICTION = "England and Wales";
 export const CODE_LICENCE = "MIT";
 export const CODE_LICENCE_URL = "https://opensource.org/licenses/MIT";

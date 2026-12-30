@@ -1,6 +1,6 @@
 # Contributing
 
-Grid is the live dashboard at [grid.vahaah.com](https://grid.vahaah.com), published by Comonad Ltd.
+Grid is the dashboard at [grid.vahaah.com](https://grid.vahaah.com), a personal project by Alex Vakhitov.
 
 ## Setup
 
@@ -37,10 +37,10 @@ npm run test:layout
 
 ## Secrets
 
-Do not commit `.env`, `.env.local`, tokens, or credential files. `.gitignore` already excludes them. If a secret lands in a commit, rotate it and tell [alex@comonad.co.uk](mailto:alex@comonad.co.uk). Do not rewrite published history unless you were asked to.
+Do not commit `.env`, `.env.local`, tokens, or credential files. `.gitignore` already excludes them. If a secret lands in a commit, rotate it and tell Alex via [vahaah.com](https://vahaah.com). Do not rewrite published history unless you were asked to.
 
 ## Pull requests
 
 Open a PR against `main`. Describe what changed and how you checked it. Vercel deploys `main`.
 
-Questions and vulnerability reports go to [alex@comonad.co.uk](mailto:alex@comonad.co.uk). Security reports should not be filed as public issues. See [SECURITY.md](./SECURITY.md).
+Questions go via [vahaah.com](https://vahaah.com) or [GitHub issues](https://github.com/vahaah/energy-dashboard/issues). See [SECURITY.md](./SECURITY.md).

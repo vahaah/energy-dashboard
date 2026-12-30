@@ -102,7 +102,7 @@
     "catalogue_schema_version": 1,
     "source_id": "neso-dno-areas",
     "name": "NESO DNO licence areas",
-    "url": "https://www.neso.energy/data-portal/gis-boundaries-for-gb-dno-license-areas",
+    "url": "https://www.neso.energy/data-portal/gis-boundaries-gb-dno-license-areas",
     "used_for": "GB distribution network operator licence-area boundaries on the map. The boundaries in this dataset were originally shared by Western Power Distribution, now National Grid Electricity Distribution (the DNO responsible for 4 of the 14 Licence Areas) and come with the disclaimer that they are probably a little outdated and not 100% accurate.",
     "licence": "Open Government Licence v3.0",
     "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",

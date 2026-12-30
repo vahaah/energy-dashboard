@@ -12,10 +12,14 @@ describe("edge-cacheable API Vary", () => {
     const headers = resolved.headers;
     expect(headers).toBeTypeOf("function");
     const rules = headers ? await headers() : [];
-    expect(rules.map((rule) => rule.source)).toEqual([...EDGE_CACHEABLE_API_PATHS]);
-    for (const rule of rules) {
+    const apiRules = rules.filter((rule) =>
+      (EDGE_CACHEABLE_API_PATHS as readonly string[]).includes(rule.source),
+    );
+    expect(apiRules.map((rule) => rule.source)).toEqual([...EDGE_CACHEABLE_API_PATHS]);
+    for (const rule of apiRules) {
       expect(rule.headers).toEqual([{ key: "Vary", value: API_CDN_VARY }]);
     }
+    expect(rules.some((rule) => rule.source === "/:path*")).toBe(true);
   });
 
   it("drops Next.js flight headers and keeps the rest", () => {
