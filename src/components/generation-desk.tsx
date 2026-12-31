@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { balancePeriodId, EquationRow } from "@/components/equation-row";
 import { ShareBar } from "@/components/share-bar";
 import { SourceTable } from "@/components/source-table";
-import { DemandBalanceChart } from "@/components/charts/demand-balance-chart";
+import { DemandBalanceChart } from "@/components/charts/deferred-charts";
 import { LookAheadStrip } from "@/components/look-ahead-strip";
 import { CARD_PAD_BOTTOM, CARD_PAD_TOP, CARD_PAD_X, CardEmpty, CardLoading } from "@/components/ui/card";
 import { DataStateNotice } from "@/components/ui/data-state";

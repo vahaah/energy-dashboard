@@ -161,7 +161,7 @@ function widePoints(release: ConstraintRelease, field: "cost_gbp" | "volume_mwh"
   const byDate = new Map<string, CostChartPoint>();
   for (const row of release.breakdown) {
     const point = byDate.get(row.settlement_date) ?? emptyPoint(row.settlement_date);
-    point[row.category] = row[field];
+    point[row.category] = Math.round(row[field]);
     byDate.set(row.settlement_date, point);
   }
   return [...byDate.values()].sort((left, right) => left.date.localeCompare(right.date));
@@ -221,14 +221,18 @@ function dayAheadTable(release: ConstraintRelease): ConstraintsPageModel["dayAhe
     const current = byBoundary.get(row.boundary) ?? {
       boundary: row.boundary,
       latestWall: row.wall_time,
-      latestFlow: row.flow_mw,
-      latestLimit: row.limit_mw,
+      latestFlow: Math.round(row.flow_mw),
+      latestLimit: Math.round(row.limit_mw),
       intervals: [],
     };
-    current.intervals.push({ wall: row.wall_time.slice(11, 16), flow: row.flow_mw, limit: row.limit_mw });
+    current.intervals.push({
+      wall: row.wall_time.slice(11, 16),
+      flow: Math.round(row.flow_mw),
+      limit: Math.round(row.limit_mw),
+    });
     current.latestWall = row.wall_time.slice(11, 16);
-    current.latestFlow = row.flow_mw;
-    current.latestLimit = row.limit_mw;
+    current.latestFlow = Math.round(row.flow_mw);
+    current.latestLimit = Math.round(row.limit_mw);
     byBoundary.set(row.boundary, current);
   }
   const issued = new Date(release.issued_at);

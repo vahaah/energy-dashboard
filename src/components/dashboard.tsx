@@ -53,7 +53,7 @@ import { hydrateDashboardPayload, type DashboardPayload } from "@/lib/dashboard-
 import { useClientQuery } from "@/lib/use-client-query";
 import { JumpTo } from "@/components/jump-to";
 import { RecordsCard } from "@/components/records-card";
-import { EnergyTransition } from "@/components/energy-transition";
+import { EnergyTransition } from "@/components/deferred-energy-transition";
 import { buildAnswerSentence } from "@/lib/answer-sentence";
 import { getDisplayedPower } from "@/lib/displayed-demand";
 import {
@@ -97,12 +97,14 @@ import {
   PAGE_STACK_CLASS,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CarbonIntensityChart } from "@/components/charts/carbon-intensity-chart";
-import { ElectricityPriceChart } from "@/components/charts/price-chart";
-import { GenerationStackChart } from "@/components/charts/generation-stack-chart";
-import { CommodityChart } from "@/components/charts/commodity-chart";
+import {
+  CarbonIntensityChart,
+  CommodityChart,
+  ElectricityPriceChart,
+  GenerationStackChart,
+  InterconnectorFlowsChart,
+} from "@/components/charts/deferred-charts";
 import { InterconnectorChart } from "@/components/charts/interconnector-chart";
-import { InterconnectorFlowsChart } from "@/components/charts/interconnector-flows-chart";
 const COMMODITY_RANGE_OPTIONS = [
   { value: "30d", label: "30d" },
   { value: "90d", label: "90d" },

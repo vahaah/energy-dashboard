@@ -12,6 +12,7 @@ import type { MapBounds } from "@/lib/map/counts";
 import { interconnectorFeatureCollection, type InterconnectorLine } from "@/lib/map/interconnector-layer";
 import type { MapPoint } from "@/lib/assets/types";
 import { MAP_KEYBOARD_COPY } from "@/lib/assets/labels";
+import { gridMapPerformanceOptions } from "@/lib/map/map-options";
 
 export type MapTheme = "light" | "dark";
 export type MapMountStatus = "ready" | "error";
@@ -88,16 +89,24 @@ export function mountPowerMap(
 
   // MapLibre 6.14 only applies transformStyle inside setStyle. MapOptions
   // has no such field, and the constructor's setStyle drops it.
+  const mapPerformance = gridMapPerformanceOptions();
   const map = new Map({
     container,
     attributionControl: false,
     keyboard: true,
     cooperativeGestures: true,
-    fadeDuration: reduceMotion ? 0 : 300,
+    fadeDuration: reduceMotion ? 0 : mapPerformance.fadeDuration,
     center: [-2.5, 54.5],
     zoom: BASEMAP_DETAIL_MIN_ZOOM,
     minZoom: MAP_CAMERA_MIN_ZOOM,
     maxBounds: MAP_MAX_BOUNDS,
+    canvasContextAttributes: mapPerformance.canvasContextAttributes,
+    maxTileCacheSize: mapPerformance.maxTileCacheSize,
+    pixelRatio: mapPerformance.pixelRatio,
+    refreshExpiredTiles: mapPerformance.refreshExpiredTiles,
+    renderWorldCopies: mapPerformance.renderWorldCopies,
+    cancelPendingTileRequestsWhileZooming: mapPerformance.cancelPendingTileRequestsWhileZooming,
+    validateStyle: mapPerformance.validateStyle,
   });
   map.addControl(new NavigationControl({ showCompass: false, visualizePitch: false }), "top-right");
 
