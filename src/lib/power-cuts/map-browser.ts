@@ -1,6 +1,7 @@
 import { Map, setWorkerUrl, type ExpressionSpecification } from "maplibre-gl";
 import { documentTheme } from "@/lib/theme";
 import { BASEMAP_GLYPHS, GB_FRAME_BOUNDS, MAP_CAMERA_MIN_ZOOM, MAP_MAX_BOUNDS } from "@/lib/map/constants";
+import { gridMapPerformanceOptions } from "@/lib/map/map-options";
 import { POWER_CUTS_DNO_GEOJSON, shadeByLicenceArea } from "@/lib/power-cuts/dno-shade";
 import type { PowerCut } from "@/lib/power-cuts/schema";
 
@@ -63,6 +64,7 @@ export function mountPowerCutsMap(
   const unplanned = cssColor("--chart-gas", dark ? "#f97316" : "#e06814");
   const quiet = dark ? "#3f3f46" : "#e4e4e7";
   const line = dark ? "#a1a1aa" : "#71717a";
+  const mapPerformance = gridMapPerformanceOptions();
   const map = new Map({
     container,
     attributionControl: false,
@@ -72,6 +74,13 @@ export function mountPowerCutsMap(
     zoom: 5,
     minZoom: MAP_CAMERA_MIN_ZOOM,
     maxBounds: MAP_MAX_BOUNDS,
+    canvasContextAttributes: mapPerformance.canvasContextAttributes,
+    maxTileCacheSize: mapPerformance.maxTileCacheSize,
+    pixelRatio: mapPerformance.pixelRatio,
+    refreshExpiredTiles: mapPerformance.refreshExpiredTiles,
+    renderWorldCopies: mapPerformance.renderWorldCopies,
+    cancelPendingTileRequestsWhileZooming: mapPerformance.cancelPendingTileRequestsWhileZooming,
+    validateStyle: mapPerformance.validateStyle,
     style: {
       version: 8,
       glyphs: BASEMAP_GLYPHS,

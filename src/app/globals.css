@@ -416,6 +416,22 @@ body {
   height: 32px;
 }
 
+.constraint-intervals th,
+.constraint-intervals td {
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-1000);
+}
+
+.constraint-intervals th {
+  text-align: left;
+  font-weight: 400;
+}
+
+.constraint-intervals tbody tr {
+  border-top: 1px solid var(--gray-alpha-400);
+}
+
 .import-hatch {
   background-image: repeating-linear-gradient(
     -45deg,

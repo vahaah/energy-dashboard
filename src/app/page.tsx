@@ -9,6 +9,7 @@ import { PAGE_STACK_CLASS } from "@/components/ui/card";
 import { homepageCiteFromPayload, homepageCitePlainText } from "@/lib/homepage-briefing";
 import { buildHomeCard } from "@/lib/balancing/build";
 import { readBalancingRelease } from "@/lib/balancing/load";
+import { slimHomepageClientPayload } from "@/lib/homepage-client-payload";
 import { loadHomepagePayload } from "@/lib/homepage-payload";
 import { getLondonDate } from "@/lib/london-time";
 import { homepageJsonLd } from "@/lib/jsonld";
@@ -88,7 +89,11 @@ export default async function Home() {
           </div>
         }
       >
-        <Dashboard initialPayload={payload} cite={cite} balancingCard={balancingCard} />
+        <Dashboard
+          initialPayload={payload ? slimHomepageClientPayload(payload) : null}
+          cite={cite}
+          balancingCard={balancingCard}
+        />
       </Suspense>
     </div>
   );

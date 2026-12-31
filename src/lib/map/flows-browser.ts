@@ -17,6 +17,7 @@ import { FLOWS_KEYBOARD, FLOWS_TITLE } from "@/lib/map/flows-copy";
 import { MAP_SIZE_STEPS, type MarkerShape } from "@/lib/map/marker";
 import { basemapStartupFailed } from "@/lib/map/startup-error";
 import type { StationFeatureCollection } from "@/lib/map/stations-layer";
+import { gridMapPerformanceOptions } from "@/lib/map/map-options";
 import { TODAY_GROUPS } from "@/lib/map/today-figures";
 
 export type FlowsMapTheme = "light" | "dark";
@@ -317,16 +318,24 @@ export function mountFlowsMap(
 
   // MapLibre 6.14 only applies transformStyle inside setStyle. MapOptions
   // has no such field, and the constructor's setStyle drops it.
+  const mapPerformance = gridMapPerformanceOptions();
   const map = new Map({
     container,
     attributionControl: false,
     keyboard: false,
     cooperativeGestures: false,
-    fadeDuration: reduceMotion ? 0 : 300,
+    fadeDuration: reduceMotion ? 0 : mapPerformance.fadeDuration,
     center: [-2.2, 54.2],
     zoom: BASEMAP_DETAIL_MIN_ZOOM,
     minZoom: MAP_CAMERA_MIN_ZOOM,
     maxBounds: MAP_MAX_BOUNDS,
+    canvasContextAttributes: mapPerformance.canvasContextAttributes,
+    maxTileCacheSize: mapPerformance.maxTileCacheSize,
+    pixelRatio: mapPerformance.pixelRatio,
+    refreshExpiredTiles: mapPerformance.refreshExpiredTiles,
+    renderWorldCopies: mapPerformance.renderWorldCopies,
+    cancelPendingTileRequestsWhileZooming: mapPerformance.cancelPendingTileRequestsWhileZooming,
+    validateStyle: mapPerformance.validateStyle,
   });
   map.addControl(new NavigationControl({ showCompass: false, visualizePitch: false }), "top-right");
   const canvas = map.getCanvas();
@@ -560,6 +569,9 @@ export function mountFlowsMap(
   }
 
   function addStationLayers(): void {
+    if (stations.features.length === 0) {
+      return;
+    }
     ensureMarkerImages();
     const land = themeColor(theme, "land");
     if (!map.getSource("stations")) {
@@ -778,7 +790,9 @@ export function mountFlowsMap(
       frameView();
       ready = true;
       options.onStatus("ready");
-      startMotion();
+      map.once("idle", () => {
+        startMotion();
+      });
     }
   }
 

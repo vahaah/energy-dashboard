@@ -1,6 +1,10 @@
 import { cache } from "react";
 import { loadDashboardPayload } from "@/lib/dashboard-payload";
-import { hydrateDashboardPayload, type DashboardPayload } from "@/lib/dashboard-payload-model";
+import {
+  compactDashboardPayload,
+  hydrateDashboardPayload,
+  type DashboardPayload,
+} from "@/lib/dashboard-payload-model";
 import { SITE_ORIGIN } from "@/lib/site";
 
 export const loadHomepagePayload = cache(async function loadHomepagePayload(): Promise<DashboardPayload | null> {
@@ -26,5 +30,5 @@ async function loadPublicDashboardFallback(): Promise<DashboardPayload | null> {
     return null;
   }
 
-  return hydrateDashboardPayload(body as DashboardPayload);
+  return compactDashboardPayload(hydrateDashboardPayload(body as DashboardPayload));
 }

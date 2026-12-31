@@ -124,20 +124,20 @@ export function ConstraintsBoard({ model }: { model: ConstraintsPageModel }) {
                   </span>
                 </summary>
                 <div className="min-w-0 max-w-full overflow-x-auto px-3 pb-3" tabIndex={0} role="region" aria-label="Constraint data table">
-                  <table className="w-full table-fixed text-left text-copy-14">
+                  <table className="constraint-intervals w-full table-fixed text-left text-copy-14">
                     <thead>
                       <tr className="text-label-12 text-gray-900">
-                        <th className="py-2 pr-2 font-normal">Time</th>
-                        <th className="py-2 pr-2 font-normal">Limit MW</th>
-                        <th className="py-2 font-normal">Flow MW</th>
+                        <th>Time</th>
+                        <th>Limit MW</th>
+                        <th>Flow MW</th>
                       </tr>
                     </thead>
                     <tbody>
                       {boundary.intervals.map((interval) => (
-                        <tr key={`${boundary.boundary}-${interval.wall}`} className="border-t border-gray-alpha-400">
-                          <th className="py-2 pr-2 text-left font-normal tabular-nums text-gray-1000">{interval.wall}</th>
-                          <td className="py-2 pr-2 tabular-nums text-gray-1000">{integer(interval.limit)}</td>
-                          <td className="py-2 tabular-nums text-gray-1000">{integer(interval.flow)}</td>
+                        <tr key={`${boundary.boundary}-${interval.wall}`}>
+                          <th>{interval.wall}</th>
+                          <td>{integer(interval.limit)}</td>
+                          <td>{integer(interval.flow)}</td>
                         </tr>
                       ))}
                     </tbody>

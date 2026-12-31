@@ -23,6 +23,8 @@ describe("share kit", () => {
     expect(html).toContain("LinkedIn");
     expect(html).toContain("Bluesky");
     expect(html).toContain("data-share-kit");
+    expect(html).toContain("Share");
+    expect(html).toContain("aria-expanded");
   });
 
   it("keeps citation-only kits free of image actions", () => {

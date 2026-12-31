@@ -24,6 +24,7 @@ export function ShareKit({
   sourceLine?: string;
 }) {
   const [notice, setNotice] = useState("");
+  const [open, setOpen] = useState(false);
 
   function flash(message: string) {
     setNotice(message);
@@ -95,8 +96,8 @@ export function ShareKit({
     }
   }
 
-  return (
-    <div className="flex max-w-full flex-wrap items-center gap-2" data-share-kit>
+  const actions = (
+    <>
       {url ? (
         <button type="button" className={BUTTON} onClick={() => void copy(absolute(url), "copy-link", "Link copied")}>
           Copy link
@@ -157,6 +158,24 @@ export function ShareKit({
           {notice === "Embed copied" ? "Copied" : "Copy embed"}
         </button>
       ) : null}
+    </>
+  );
+
+  return (
+    <div className="max-w-full" data-share-kit>
+      <button
+        type="button"
+        className={`${BUTTON} sm:hidden`}
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        Share
+      </button>
+      <div
+        className={`${open ? "mt-2 flex" : "hidden"} max-w-full flex-wrap items-center gap-2 sm:mt-0 sm:flex`}
+      >
+        {actions}
+      </div>
       <span className="sr-only" aria-live="polite">
         {notice}
       </span>
